@@ -1,20 +1,26 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# GABAY Campus Map
 
-# Run and deploy your AI Studio app
+GABAY is a campus navigation prototype for Bicol University Polangui Campus. The current map, directory, walking directions, and floor-plan schematics use data bundled with the app. Some floor-plan regions are placeholders awaiting campus verification. The prototype runs without a Gemini API key.
 
-This contains everything you need to run your app locally.
+## Run locally
 
-View your app in AI Studio: https://ai.studio/apps/20f966d6-50bd-4628-b85c-761ca4e79c8b
+Use Node.js 24.22.2 or a newer Node.js 24 release. Node.js 24.22.2 and npm 12.2.3 were used to test this setup. If you use nvm, `nvm install` and `nvm use` select the version in `.nvmrc`.
 
-## Run Locally
+```sh
+npm ci
+npm run dev
+```
 
-**Prerequisites:**  Node.js
+Open the local URL printed by Vite (normally `http://localhost:3000`). The server listens locally by default. For a hosted preview that requires network access, explicitly run `npm run dev -- --host 0.0.0.0`.
 
+Use `npm ci` for a fresh setup using the versions in `package-lock.json`. After intentionally changing dependencies, run `npm install` and review the manifest and lockfile together.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Check and build
+
+```sh
+npm run lint
+npm run build
+npm run preview
+```
+
+`lint` runs TypeScript checking with `tsc --noEmit`. The production build goes into `dist/`, and `preview` serves that build locally. GitHub Actions runs installation, type checking, and build checks for pushes to `develop` and pull requests targeting it.
