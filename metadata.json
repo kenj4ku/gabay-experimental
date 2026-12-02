@@ -1,0 +1,6 @@
+{
+  "name": "GABAY Campus Map & Directory",
+  "description": "Interactive illustrated campus map, building directory, switchable floor plans, and verified pedestrian walking directions for GABAY.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
