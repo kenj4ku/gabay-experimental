@@ -28,3 +28,7 @@ npm run preview
 ## Campus data status
 
 Walking routes are illustrative. Building entrances, physical pathways, and floor plans need institutional or on-site verification before the map can be used for campus wayfinding. Three Lounge shapes share one destination and route to the same access point in the prototype. The correct access point for each Lounge still needs to be confirmed.
+
+## Classroom pilot
+
+Search for Computer Studies Department, open its building view, and select **1F West Wing A** on the first floor. **Demo Room 101** is synthetic and its schematic association needs campus verification. Its schedule is unconfigured and its availability is unknown. Run the room data checks with `node --test tests/rooms.test.mjs`.
