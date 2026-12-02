@@ -14,14 +14,14 @@ export const CAMPUS_BUILDINGS: Building[] = [
     searchAliases: ['admin', 'admin buildg', 'administration', 'admin building'],
     category: 'Administrative Building',
     descriptionNote:
-      'Identified on the GABAY campus reference map with 2 confirmed floors. Detailed office directory and room layouts are pending verification.',
+      'Identified on the GABAY campus reference map with two floors represented in the prototype. Detailed office directory and room layouts are pending verification.',
     confirmedFloors: 2,
     floorPlanStatus: 'available-framework',
     color: '#FEBD59',
     availableFunctions: [
       'Campus map location & highlight',
       'First Floor & Second Floor plan switcher',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
   },
   {
@@ -37,7 +37,7 @@ export const CAMPUS_BUILDINGS: Building[] = [
     color: '#30FF55',
     availableFunctions: [
       'Campus map location & highlight',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
   },
   {
@@ -53,7 +53,7 @@ export const CAMPUS_BUILDINGS: Building[] = [
     color: '#00BF62',
     availableFunctions: [
       'Campus map location & highlight',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
   },
   {
@@ -69,7 +69,7 @@ export const CAMPUS_BUILDINGS: Building[] = [
     color: '#FE3231',
     availableFunctions: [
       'Campus map location & highlight',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
   },
   {
@@ -85,7 +85,7 @@ export const CAMPUS_BUILDINGS: Building[] = [
     color: '#637ED9',
     availableFunctions: [
       'Campus map location & highlight',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
   },
   {
@@ -95,14 +95,14 @@ export const CAMPUS_BUILDINGS: Building[] = [
     searchAliases: ['csd', 'cs', 'computer studies', 'computer studies department', 'com studies'],
     category: 'Academic Department',
     descriptionNote:
-      'Identified on the GABAY campus reference map with 2 confirmed floors. Interior room labels and schedules will be added once verified.',
+      'Identified on the GABAY campus reference map with two floors represented in the prototype. Interior room labels and schedules will be added once verified.',
     confirmedFloors: 2,
     floorPlanStatus: 'available-framework',
     color: '#FF65C3',
     availableFunctions: [
       'Campus map location & highlight',
       'First Floor & Second Floor plan switcher',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
   },
   {
@@ -118,7 +118,7 @@ export const CAMPUS_BUILDINGS: Building[] = [
     color: '#E383FF',
     availableFunctions: [
       'Campus map location & highlight',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
   },
   {
@@ -134,7 +134,7 @@ export const CAMPUS_BUILDINGS: Building[] = [
     color: '#FE7676',
     availableFunctions: [
       'Campus map location & highlight',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
   },
   {
@@ -150,7 +150,7 @@ export const CAMPUS_BUILDINGS: Building[] = [
     color: '#FF741F',
     availableFunctions: [
       'Campus map location & highlight',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
   },
   {
@@ -166,7 +166,7 @@ export const CAMPUS_BUILDINGS: Building[] = [
     color: '#FFA9DC',
     availableFunctions: [
       'Campus map location & highlight (all 3 mapped sites)',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
     locationCountOnMap: 3,
   },
@@ -183,7 +183,7 @@ export const CAMPUS_BUILDINGS: Building[] = [
     color: '#C1DF0D',
     availableFunctions: [
       'Campus map location & highlight',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
   },
   {
@@ -199,7 +199,7 @@ export const CAMPUS_BUILDINGS: Building[] = [
     color: '#C800FF',
     availableFunctions: [
       'Campus map location & highlight',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
   },
   {
@@ -215,7 +215,7 @@ export const CAMPUS_BUILDINGS: Building[] = [
     color: '#C0FF72',
     availableFunctions: [
       'Campus map location & highlight',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
   },
   {
@@ -231,7 +231,7 @@ export const CAMPUS_BUILDINGS: Building[] = [
     color: '#004AAD',
     availableFunctions: [
       'Campus map location & highlight',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
   },
   {
@@ -241,14 +241,14 @@ export const CAMPUS_BUILDINGS: Building[] = [
     searchAliases: ['salceda', 'salceda building', 'salceda bldg'],
     category: 'Academic / Institutional Building',
     descriptionNote:
-      'Identified on the GABAY campus reference map with 2 confirmed floors. Interior room labels and schedules will be added once verified.',
+      'Identified on the GABAY campus reference map with two floors represented in the prototype. Interior room labels and schedules will be added once verified.',
     confirmedFloors: 2,
     floorPlanStatus: 'available-framework',
     color: '#38B6FF',
     availableFunctions: [
       'Campus map location & highlight',
       'First Floor & Second Floor plan switcher',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
   },
   {
@@ -258,14 +258,14 @@ export const CAMPUS_BUILDINGS: Building[] = [
     searchAliases: ['tech', 'technology', 'technology bldg', 'technology building'],
     category: 'Academic / Technical Building',
     descriptionNote:
-      'Identified on the GABAY campus reference map with 2 confirmed floors. Interior room labels and schedules will be added once verified.',
+      'Identified on the GABAY campus reference map with two floors represented in the prototype. Interior room labels and schedules will be added once verified.',
     confirmedFloors: 2,
     floorPlanStatus: 'available-framework',
     color: '#FFDE59',
     availableFunctions: [
       'Campus map location & highlight',
       'First Floor & Second Floor plan switcher',
-      'Verified pedestrian walking directions',
+      'Illustrative Pedestrian walking directions',
     ],
   },
 ];

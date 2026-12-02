@@ -176,7 +176,7 @@ export const InteractiveCampusMap: React.FC<InteractiveCampusMapProps> = ({
 
       {/* Active Route Top Status Strip */}
       {activeRoute && (
-        <div className="absolute top-3 left-3 right-16 lg:right-auto z-20 max-w-xl bg-white/95 backdrop-blur-sm border border-slate-200 rounded-lg px-3.5 py-2.5 shadow-sm flex flex-wrap items-center gap-3">
+        <div className="absolute top-3 left-3 right-16 z-20 max-w-xl bg-white/95 backdrop-blur-sm border border-slate-200 rounded-lg px-3.5 py-2.5 shadow-sm flex flex-wrap items-center gap-2 break-words">
           <div className="flex items-center gap-2 min-w-0">
             <Footprints className="w-4 h-4 text-blue-700 shrink-0" aria-hidden="true" />
             <div className="text-xs leading-snug min-w-0">
@@ -192,7 +192,7 @@ export const InteractiveCampusMap: React.FC<InteractiveCampusMapProps> = ({
                 {BUILDING_BY_ID[activeRoute.toId].name}
               </span>
               <span className="text-slate-500 ml-2 whitespace-nowrap">
-                · {activeRoute.steps.length} verified corridor{' '}
+                · {activeRoute.steps.length} corridor{' '}
                 {activeRoute.steps.length === 1 ? 'segment' : 'segments'}
               </span>
             </div>
@@ -273,7 +273,7 @@ export const InteractiveCampusMap: React.FC<InteractiveCampusMapProps> = ({
           type="button"
           onClick={onTogglePedestrianOverlay}
           aria-pressed={showPedestrianOverlay}
-          title="Toggle verified pedestrian pathway overlay"
+          title="Toggle illustrative pedestrian pathway overlay"
           className={`w-10 h-10 rounded-lg border shadow-sm flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 ${
             showPedestrianOverlay
               ? 'bg-blue-700 border-blue-800 text-white'
@@ -343,7 +343,7 @@ export const InteractiveCampusMap: React.FC<InteractiveCampusMapProps> = ({
           <svg
             viewBox={`0 0 ${CAMPUS_BASE_GEOMETRY.viewBox.width} ${CAMPUS_BASE_GEOMETRY.viewBox.height}`}
             className="w-full h-full max-w-[540px] max-h-full drop-shadow-sm"
-            role="img"
+            role="group"
             aria-label="GABAY Illustrated Campus Map showing 16 buildings, road network, and pedestrian pathways"
           >
             <defs>
@@ -387,9 +387,9 @@ export const InteractiveCampusMap: React.FC<InteractiveCampusMapProps> = ({
               ))}
             </g>
 
-            {/* Layer 4: Verified Pedestrian Pathway Overlay (distinct from roads) */}
+            {/* Layer 4: illustrative pedestrian pathway Overlay (distinct from roads) */}
             {showPedestrianOverlay && (
-              <g aria-label="Verified pedestrian pathways" className="pointer-events-none">
+              <g aria-label="illustrative pedestrian pathways" className="pointer-events-none">
                 {PEDESTRIAN_EDGES.map((edge) => {
                   const fromNode = NODE_BY_ID[edge.from];
                   const toNode = NODE_BY_ID[edge.to];
@@ -452,7 +452,7 @@ export const InteractiveCampusMap: React.FC<InteractiveCampusMapProps> = ({
                     }}
                     onMouseEnter={() => setHoveredBuildingId(geom.buildingId)}
                     onMouseLeave={() => setHoveredBuildingId(null)}
-                    className="cursor-pointer focus:outline-none"
+                    className="cursor-pointer group"
                     filter={isSelected || isRouteDestination ? 'url(#selected-building-glow)' : undefined}
                     opacity={dimOthers && !isHovered ? 0.72 : 1}
                     style={{ transition: 'opacity 150ms ease' }}
@@ -475,6 +475,7 @@ export const InteractiveCampusMap: React.FC<InteractiveCampusMapProps> = ({
                     {geom.paths.map((d, idx) => (
                       <path
                         key={`shape-${idx}`}
+                        className="group-focus-visible:[stroke:#0f172a] group-focus-visible:[stroke-width:3]"
                         d={d}
                         fill={bldg.color}
                         fillRule="evenodd"
