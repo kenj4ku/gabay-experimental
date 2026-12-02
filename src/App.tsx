@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Building2,
   List,
@@ -26,6 +26,8 @@ import { DirectionsPanel } from './components/DirectionsPanel';
 
 type ViewMode = 'campus' | 'indoor';
 type SidePanelMode = 'info' | 'directions';
+const desktopLayout = '(min-width: 64rem)';
+
 type MobileDrawer = 'none' | 'directory' | 'info' | 'directions';
 
 export default function App() {
@@ -34,6 +36,34 @@ export default function App() {
   const [activeFloor, setActiveFloor] = useState<FloorLevel>(1);
   const [sidePanelMode, setSidePanelMode] = useState<SidePanelMode>('info');
   const [mobileDrawer, setMobileDrawer] = useState<MobileDrawer>('none');
+
+  const drawerRef = useRef<HTMLDialogElement>(null);
+  const directoryRef = useRef<HTMLDivElement>(null);
+  const mapViewRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const drawer = drawerRef.current;
+    if (!drawer) return;
+    const desktop = window.matchMedia(desktopLayout);
+
+    const syncDrawer = () => {
+      if (mobileDrawer !== 'none' && !desktop.matches) {
+        if (!drawer.open) drawer.showModal();
+        if (!drawer.contains(document.activeElement) || document.activeElement === drawer) {
+          drawer.querySelector('button')?.focus();
+        }
+      } else if (drawer.open) {
+        drawer.close();
+      }
+    };
+    syncDrawer();
+    desktop.addEventListener('change', syncDrawer);
+    return () => desktop.removeEventListener('change', syncDrawer);
+  }, [mobileDrawer]);
+
+  const openDrawer = (drawer: Exclude<MobileDrawer, 'none'>) => {
+    if (!window.matchMedia(desktopLayout).matches) setMobileDrawer(drawer);
+  };
 
   // Map viewport & overlay state
   const [zoom, setZoom] = useState<number>(1);
@@ -64,15 +94,17 @@ export default function App() {
           : 'map';
 
   const handleSelectBuilding = (buildingId: BuildingId) => {
+    if (buildingId !== destinationId) setDestinationId(null);
     setSelectedBuildingId(buildingId);
     setSidePanelMode('info');
     if (viewMode === 'indoor') {
       setActiveFloor(1);
     }
-    setMobileDrawer('info');
+    openDrawer('info');
   };
 
   const handleClearSelection = () => {
+    setDestinationId(null);
     setSelectedBuildingId(null);
     setViewMode('campus');
     if (mobileDrawer === 'info') {
@@ -87,21 +119,24 @@ export default function App() {
     setMobileDrawer('none');
   };
 
-  const handleGetDirections = (buildingId: BuildingId) => {
-    setSelectedBuildingId(buildingId);
+  const handleChangeDestination = (buildingId: BuildingId | null) => {
     setDestinationId(buildingId);
-    setSidePanelMode('directions');
+    setSelectedBuildingId(buildingId);
     setViewMode('campus');
-    setMobileDrawer('directions');
   };
 
-  const handleClearRoute = () => {
-    setDestinationId(null);
+  const handleGetDirections = (buildingId: BuildingId) => {
+    handleChangeDestination(buildingId);
+    setSidePanelMode('directions');
+    openDrawer('directions');
   };
+
+  const handleClearRoute = () => handleChangeDestination(null);
 
   const handleResetCampusView = () => {
     setSelectedBuildingId(null);
     setDestinationId(null);
+    setStartLocationId('campus-entrance');
     setViewMode('campus');
     setSidePanelMode('info');
     setMobileDrawer('none');
@@ -121,21 +156,21 @@ export default function App() {
       setMobileDrawer('none');
     } else if (section === 'directory') {
       setViewMode('campus');
-      setMobileDrawer('directory');
+      setSidePanelMode('info');
+      directoryRef.current?.querySelector('input')?.focus();
+      openDrawer('directory');
     } else if (section === 'directions') {
       setViewMode('campus');
       setSidePanelMode('directions');
-      setMobileDrawer('directions');
+      openDrawer('directions');
     } else if (section === 'floors') {
       const targetId =
         selectedBuildingId &&
         CONFIRMED_TWO_FLOOR_BUILDING_IDS.includes(selectedBuildingId)
           ? selectedBuildingId
           : CONFIRMED_TWO_FLOOR_BUILDING_IDS[0];
-      setSelectedBuildingId(targetId);
-      setActiveFloor(1);
-      setViewMode('indoor');
-      setMobileDrawer('none');
+      if (targetId !== destinationId) setDestinationId(null);
+      handleViewBuilding(targetId);
     }
   };
 
@@ -150,7 +185,7 @@ export default function App() {
       {/* Main 3-Zone Workspace */}
       <div className="flex-1 flex min-h-0 relative overflow-hidden">
         {/* Left Directory Rail (Desktop) */}
-        <div className="hidden lg:block w-80 shrink-0 h-full">
+        <div ref={directoryRef} className="hidden lg:block w-80 shrink-0 h-full">
           <CampusDirectory
             selectedBuildingId={selectedBuildingId}
             onSelectBuilding={handleSelectBuilding}
@@ -162,16 +197,17 @@ export default function App() {
         </div>
 
         {/* Center Interactive Map OR Indoor Floor Plan View */}
-        <main className="flex-1 min-w-0 h-full relative">
+        <main ref={mapViewRef} tabIndex={-1} className="flex-1 min-w-0 h-full relative">
           {viewMode === 'indoor' && selectedBuilding ? (
             <IndoorFloorPlanView
+              key={selectedBuilding.id}
               building={selectedBuilding}
               activeFloor={activeFloor}
               onSelectFloor={setActiveFloor}
               onReturnToBuildingInfo={() => {
                 setViewMode('campus');
                 setSidePanelMode('info');
-                setMobileDrawer('info');
+                openDrawer('info');
               }}
               onReturnToCampusMap={() => setViewMode('campus')}
             />
@@ -203,14 +239,13 @@ export default function App() {
           {/* Side Panel Mode Switcher */}
           <div className="px-4 py-3 border-b border-slate-200 shrink-0">
             <div
-              role="tablist"
+              role="group"
               aria-label="Side panel mode"
               className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg"
             >
               <button
                 type="button"
-                role="tab"
-                aria-selected={sidePanelMode === 'info'}
+                aria-pressed={sidePanelMode === 'info'}
                 onClick={() => setSidePanelMode('info')}
                 className={`flex-1 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   sidePanelMode === 'info'
@@ -222,8 +257,7 @@ export default function App() {
               </button>
               <button
                 type="button"
-                role="tab"
-                aria-selected={sidePanelMode === 'directions'}
+                aria-pressed={sidePanelMode === 'directions'}
                 onClick={() => {
                   setSidePanelMode('directions');
                   setViewMode('campus');
@@ -246,12 +280,8 @@ export default function App() {
                 destinationId={destinationId}
                 activeRoute={activeRoute}
                 onChangeStart={setStartLocationId}
-                onChangeDestination={(dest) => {
-                  setDestinationId(dest);
-                  setViewMode('campus');
-                }}
+                onChangeDestination={handleChangeDestination}
                 onClearRoute={handleClearRoute}
-                onHighlightBuilding={(id) => setSelectedBuildingId(id)}
               />
             ) : (
               <BuildingInfoPanel
@@ -270,73 +300,70 @@ export default function App() {
         </aside>
 
         {/* Tablet & Mobile Slide-Over Drawer */}
-        {mobileDrawer !== 'none' && (
-          <div className="lg:hidden fixed inset-0 z-40 flex flex-col justify-end sm:flex-row sm:justify-end bg-slate-900/35 backdrop-blur-[1px]">
-            <div
-              className="w-full sm:w-96 max-h-[82dvh] sm:max-h-full sm:h-full bg-white rounded-t-2xl sm:rounded-none border-t sm:border-t-0 sm:border-l border-slate-200 shadow-xl flex flex-col overflow-hidden"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Campus workspace drawer"
+        <dialog
+          ref={drawerRef}
+          className="fixed inset-auto bottom-0 right-0 m-0 w-full max-w-none sm:w-96 max-h-[82dvh] sm:max-h-full sm:h-full bg-white rounded-t-2xl sm:rounded-none border-t sm:border-t-0 sm:border-l border-slate-200 shadow-xl open:flex flex-col overflow-hidden overscroll-contain backdrop:bg-slate-900/35 backdrop:overflow-hidden backdrop:overscroll-contain"
+          aria-labelledby="mobile-drawer-title"
+          onClose={(event) => {
+            if (event.currentTarget.open) return;
+            setMobileDrawer('none');
+            if (document.activeElement === document.body) mapViewRef.current?.focus();
+          }}
+        >
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between shrink-0">
+            <h2 id="mobile-drawer-title" className="font-display text-sm font-semibold text-slate-900">
+              {mobileDrawer === 'directory'
+                ? 'Campus Directory'
+                : mobileDrawer === 'directions'
+                  ? 'Walking Directions'
+                  : 'Building Information'}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setMobileDrawer('none')}
+              aria-label="Close panel"
+              className="p-1.5 text-slate-500 hover:text-slate-900 rounded-md focus-visible:outline-2 focus-visible:outline-blue-700"
             >
-              <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between shrink-0">
-                <span className="font-display text-sm font-semibold text-slate-900">
-                  {mobileDrawer === 'directory'
-                    ? 'Campus Directory'
-                    : mobileDrawer === 'directions'
-                      ? 'Walking Directions'
-                      : 'Building Information'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setMobileDrawer('none')}
-                  aria-label="Close panel"
-                  className="p-1.5 text-slate-500 hover:text-slate-900 rounded-md"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="flex-1 min-h-0 overflow-y-auto">
-                {mobileDrawer === 'directory' && (
-                  <CampusDirectory
-                    selectedBuildingId={selectedBuildingId}
-                    onSelectBuilding={handleSelectBuilding}
-                    showPedestrianOverlay={showPedestrianOverlay}
-                    onTogglePedestrianOverlay={() =>
-                      setShowPedestrianOverlay((prev) => !prev)
-                    }
-                  />
-                )}
-                {mobileDrawer === 'info' && (
-                  <BuildingInfoPanel
-                    building={selectedBuilding}
-                    onViewBuilding={handleViewBuilding}
-                    onGetDirections={handleGetDirections}
-                    onClearSelection={handleClearSelection}
-                    onSelectBuilding={handleSelectBuilding}
-                    onOpenDirectionsMode={() => {
-                      setViewMode('campus');
-                      setMobileDrawer('directions');
-                    }}
-                  />
-                )}
-                {mobileDrawer === 'directions' && (
-                  <DirectionsPanel
-                    startLocationId={startLocationId}
-                    destinationId={destinationId}
-                    activeRoute={activeRoute}
-                    onChangeStart={setStartLocationId}
-                    onChangeDestination={(dest) => {
-                      setDestinationId(dest);
-                      setViewMode('campus');
-                    }}
-                    onClearRoute={handleClearRoute}
-                    onHighlightBuilding={(id) => setSelectedBuildingId(id)}
-                  />
-                )}
-              </div>
-            </div>
+              <X className="w-4 h-4" />
+            </button>
           </div>
-        )}
+          <div className="flex-1 min-h-0 overflow-y-auto">
+            {mobileDrawer === 'directory' && (
+              <CampusDirectory
+                selectedBuildingId={selectedBuildingId}
+                onSelectBuilding={handleSelectBuilding}
+                showPedestrianOverlay={showPedestrianOverlay}
+                onTogglePedestrianOverlay={() =>
+                  setShowPedestrianOverlay((prev) => !prev)
+                }
+              />
+            )}
+            {mobileDrawer === 'info' && (
+              <BuildingInfoPanel
+                building={selectedBuilding}
+                onViewBuilding={handleViewBuilding}
+                onGetDirections={handleGetDirections}
+                onClearSelection={handleClearSelection}
+                onSelectBuilding={handleSelectBuilding}
+                onOpenDirectionsMode={() => {
+                  setViewMode('campus');
+                  setSidePanelMode('directions');
+                  openDrawer('directions');
+                }}
+              />
+            )}
+            {mobileDrawer === 'directions' && (
+              <DirectionsPanel
+                startLocationId={startLocationId}
+                destinationId={destinationId}
+                activeRoute={activeRoute}
+                onChangeStart={setStartLocationId}
+                onChangeDestination={handleChangeDestination}
+                onClearRoute={handleClearRoute}
+              />
+            )}
+          </div>
+        </dialog>
       </div>
 
       {/* Tablet & Mobile Bottom Action Bar (<= 15% viewport height) */}
@@ -347,10 +374,9 @@ export default function App() {
         <button
           type="button"
           onClick={() => {
-            setViewMode('campus');
-            setMobileDrawer('none');
+            handleTopBarSelect('map');
           }}
-          className={`flex-1 py-1.5 px-2 rounded-md inline-flex items-center justify-center gap-1.5 text-xs font-medium whitespace-nowrap ${
+          className={`flex-1 py-1.5 px-1 sm:px-2 rounded-md inline-flex items-center justify-center gap-1.5 text-xs font-medium whitespace-nowrap ${
             mobileDrawer === 'none' && viewMode === 'campus'
               ? 'text-blue-700 bg-blue-50'
               : 'text-slate-600'
@@ -362,8 +388,8 @@ export default function App() {
 
         <button
           type="button"
-          onClick={() => setMobileDrawer('directory')}
-          className={`flex-1 py-1.5 px-2 rounded-md inline-flex items-center justify-center gap-1.5 text-xs font-medium whitespace-nowrap ${
+          onClick={() => openDrawer('directory')}
+          className={`flex-1 py-1.5 px-1 sm:px-2 rounded-md inline-flex items-center justify-center gap-1.5 text-xs font-medium whitespace-nowrap ${
             mobileDrawer === 'directory'
               ? 'text-blue-700 bg-blue-50'
               : 'text-slate-600'
@@ -375,8 +401,8 @@ export default function App() {
 
         <button
           type="button"
-          onClick={() => setMobileDrawer('info')}
-          className={`flex-1 py-1.5 px-2 rounded-md inline-flex items-center justify-center gap-1.5 text-xs font-medium whitespace-nowrap ${
+          onClick={() => openDrawer('info')}
+          className={`flex-1 py-1.5 px-1 sm:px-2 rounded-md inline-flex items-center justify-center gap-1.5 text-xs font-medium whitespace-nowrap ${
             mobileDrawer === 'info'
               ? 'text-blue-700 bg-blue-50'
               : 'text-slate-600'
@@ -389,10 +415,9 @@ export default function App() {
         <button
           type="button"
           onClick={() => {
-            setViewMode('campus');
-            setMobileDrawer('directions');
+            handleTopBarSelect('directions');
           }}
-          className={`flex-1 py-1.5 px-2 rounded-md inline-flex items-center justify-center gap-1.5 text-xs font-medium whitespace-nowrap ${
+          className={`flex-1 py-1.5 px-1 sm:px-2 rounded-md inline-flex items-center justify-center gap-1.5 text-xs font-medium whitespace-nowrap ${
             mobileDrawer === 'directions'
               ? 'text-blue-700 bg-blue-50'
               : 'text-slate-600'

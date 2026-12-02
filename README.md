@@ -24,3 +24,7 @@ npm run preview
 ```
 
 `lint` runs TypeScript checking with `tsc --noEmit`. The production build goes into `dist/`, and `preview` serves that build locally. GitHub Actions runs installation, type checking, and build checks for pushes to `develop` and pull requests targeting it.
+
+## Campus data status
+
+Walking routes are illustrative. Building entrances, physical pathways, and floor plans need institutional or on-site verification before the map can be used for campus wayfinding. Three Lounge shapes share one destination and route to the same access point in the prototype. The correct access point for each Lounge still needs to be confirmed.
