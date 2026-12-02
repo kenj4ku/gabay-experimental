@@ -38,13 +38,13 @@ export const BuildingInfoPanel: React.FC<BuildingInfoPanelProps> = ({
             Select a Campus Building
           </h2>
           <p className="text-sm text-slate-600 leading-relaxed mt-2">
-            Click any building on the illustrated map or choose from the directory to inspect verified building information, open switchable floor plans, or plan walking directions.
+            Click any building on the illustrated map or choose from the directory to inspect building information, open switchable floor plans, or plan walking directions.
           </p>
         </div>
 
         <div className="pt-4 border-t border-slate-200 space-y-3">
           <h3 className="text-xs font-semibold text-slate-900">
-            Confirmed Two-Floor Buildings
+            Buildings with Two-Floor Schematics
           </h3>
           <p className="text-xs text-slate-500">
             Separate First Floor and Second Floor views are prepared for these 4 buildings:
@@ -108,7 +108,7 @@ export const BuildingInfoPanel: React.FC<BuildingInfoPanelProps> = ({
             <div className="min-w-0">
               <p className="text-xs text-slate-500">
                 {building.category}
-                {hasTwoFloors ? ' · 2 Confirmed Floors' : ''}
+                {hasTwoFloors ? ' · 2 Floor Schematics' : ''}
               </p>
               <h2 className="font-display text-lg font-semibold text-slate-900 mt-0.5 leading-snug">
                 {building.name}
@@ -149,9 +149,9 @@ export const BuildingInfoPanel: React.FC<BuildingInfoPanelProps> = ({
 
       {/* Building Details */}
       <div className="flex-1 overflow-y-auto p-5 space-y-5">
-        <section aria-label="Verified building information" className="space-y-2">
+        <section aria-label="Prototype building information" className="space-y-2">
           <h3 className="text-xs font-semibold text-slate-900">
-            Verified Summary
+            Prototype Summary
           </h3>
           <p className="text-sm text-slate-600 leading-relaxed">
             {building.descriptionNote}

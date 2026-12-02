@@ -74,7 +74,7 @@ export const IndoorFloorPlanView: React.FC<IndoorFloorPlanViewProps> = ({
         <div className="flex items-center gap-2.5 shrink-0">
           {floorPlan && (
             <div
-              role="tablist"
+              role="group"
               aria-label="Select building floor"
               className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg"
             >
@@ -84,8 +84,7 @@ export const IndoorFloorPlanView: React.FC<IndoorFloorPlanViewProps> = ({
                   <button
                     key={lvl}
                     type="button"
-                    role="tab"
-                    aria-selected={active}
+                    aria-pressed={active}
                     onClick={() => handleFloorChange(lvl)}
                     className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                       active
@@ -172,7 +171,7 @@ export const IndoorFloorPlanView: React.FC<IndoorFloorPlanViewProps> = ({
               <svg
                 viewBox={floorPlan.viewBox}
                 className="w-full h-full max-w-[520px] max-h-[420px]"
-                role="img"
+                role="group"
                 aria-label={`${building.name} ${currentFloorData.label} structural floor plan`}
               >
                 {/* Building Outer Structural Envelope */}
@@ -224,7 +223,7 @@ export const IndoorFloorPlanView: React.FC<IndoorFloorPlanViewProps> = ({
                           setSelectedRoomSlotId(slot.id);
                         }
                       }}
-                      className="cursor-pointer focus:outline-none"
+                      className="cursor-pointer group"
                     >
                       <path
                         d={slot.svgPath}
@@ -232,7 +231,7 @@ export const IndoorFloorPlanView: React.FC<IndoorFloorPlanViewProps> = ({
                         stroke={isSlotSelected ? '#1D4ED8' : '#94A3B8'}
                         strokeWidth={isSlotSelected ? 2.5 : 1.3}
                         strokeDasharray={isSlotSelected ? undefined : '5 3'}
-                        className="transition-colors duration-150 hover:fill-blue-50"
+                        className="transition-colors duration-150 hover:fill-blue-50 group-focus-visible:[stroke:#1d4ed8] group-focus-visible:[stroke-width:3] group-focus-visible:[stroke-dasharray:none]"
                       />
                       <text
                         x={slot.labelPoint.x}

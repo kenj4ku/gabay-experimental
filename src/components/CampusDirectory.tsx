@@ -37,7 +37,7 @@ export const CampusDirectory: React.FC<CampusDirectoryProps> = ({
             Campus Directory
           </h2>
           <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-            16 identified buildings · 4 confirmed 2-floor buildings
+            16 identified buildings · 4 two-floor schematics
           </p>
         </div>
 
@@ -79,47 +79,47 @@ export const CampusDirectory: React.FC<CampusDirectoryProps> = ({
           {visibleBuildings.map((bldg) => {
             const isSelected = selectedBuildingId === bldg.id;
             return (
-              <button
-                key={bldg.id}
-                type="button"
-                role="listitem"
-                onClick={() => onSelectBuilding(bldg.id)}
-                aria-current={isSelected ? 'true' : undefined}
-                className={`w-full text-left px-4 py-3 flex items-start gap-3 transition-colors duration-150 border-b border-slate-100 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-blue-600 ${
-                  isSelected ? 'bg-blue-50/80' : 'hover:bg-slate-50'
-                }`}
-              >
-                <span
-                  className={`w-3.5 h-3.5 mt-0.5 rounded-sm shrink-0 border ${
-                    isSelected ? 'border-slate-900 ring-2 ring-blue-600/30' : 'border-black/15'
+              <div key={bldg.id} role="listitem">
+                <button
+                  type="button"
+                  onClick={() => onSelectBuilding(bldg.id)}
+                  aria-current={isSelected ? 'true' : undefined}
+                  className={`w-full text-left px-4 py-3 flex items-start gap-3 transition-colors duration-150 border-b border-slate-100 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-blue-600 ${
+                    isSelected ? 'bg-blue-50/80' : 'hover:bg-slate-50'
                   }`}
-                  style={{ backgroundColor: bldg.color }}
-                  aria-hidden="true"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`text-sm leading-snug truncate ${
-                        isSelected ? 'font-semibold text-blue-950' : 'font-medium text-slate-800'
-                      }`}
-                    >
-                      {bldg.name}
-                    </span>
-                    {bldg.confirmedFloors === 2 && (
+                >
+                  <span
+                    className={`w-3.5 h-3.5 mt-0.5 rounded-sm shrink-0 border ${
+                      isSelected ? 'border-slate-900 ring-2 ring-blue-600/30' : 'border-black/15'
+                    }`}
+                    style={{ backgroundColor: bldg.color }}
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
                       <span
-                        title="Confirmed 2-floor building with floor plan navigation"
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 shrink-0 tabular-nums"
+                        className={`text-sm leading-snug truncate ${
+                          isSelected ? 'font-semibold text-blue-950' : 'font-medium text-slate-800'
+                        }`}
                       >
-                        <Layers className="w-3 h-3" aria-hidden="true" />
-                        2F
+                        {bldg.name}
                       </span>
-                    )}
+                      {bldg.confirmedFloors === 2 && (
+                        <span
+                          title="Two-floor schematic available"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 shrink-0 tabular-nums"
+                        >
+                          <Layers className="w-3 h-3" aria-hidden="true" />
+                          2F
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500 mt-0.5 truncate">
+                      {bldg.category}
+                    </p>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5 truncate">
-                    {bldg.category}
-                  </p>
-                </div>
-              </button>
+                </button>
+              </div>
             );
           })}
         </div>
@@ -158,7 +158,7 @@ export const CampusDirectory: React.FC<CampusDirectoryProps> = ({
               <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/80">
                 <div className="flex items-center gap-2.5">
                   <span className="w-4 h-0.5 border-t-2 border-dashed border-sky-600 shrink-0" />
-                  <span>Verified Pedestrian Pathways</span>
+                  <span>Illustrative Pedestrian Pathways</span>
                 </div>
                 <button
                   type="button"

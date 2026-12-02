@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import type { Building, BuildingId } from '../types/campus';
 import { CAMPUS_BUILDINGS } from '../data/buildings';
@@ -7,28 +7,41 @@ interface CampusSearchProps {
   onSelectBuilding: (buildingId: BuildingId) => void;
   placeholder?: string;
   initialQuery?: string;
+  label?: string;
+  showAllOnEmpty?: boolean;
+  autoFocus?: boolean;
 }
 
 export const CampusSearch: React.FC<CampusSearchProps> = ({
   onSelectBuilding,
   placeholder = 'Search 16 campus buildings...',
   initialQuery = '',
+  label = 'Search campus buildings and facilities',
+  showAllOnEmpty = false,
+  autoFocus = false,
 }) => {
+  const inputId = useId();
+  const listId = `${inputId}-suggestions`;
   const [query, setQuery] = useState(initialQuery);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const activeOption = useRef<HTMLLIElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const suggestions = useMemo<Building[]>(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return CAMPUS_BUILDINGS.slice(0, 6);
+    if (!q) return showAllOnEmpty ? CAMPUS_BUILDINGS : CAMPUS_BUILDINGS.slice(0, 6);
     return CAMPUS_BUILDINGS.filter((b) => {
       if (b.name.toLowerCase().includes(q)) return true;
       if (b.legendLabel.toLowerCase().includes(q)) return true;
       if (b.category.toLowerCase().includes(q)) return true;
       return b.searchAliases.some((alias) => alias.toLowerCase().includes(q));
     });
-  }, [query]);
+  }, [query, showAllOnEmpty]);
+
+  useEffect(() => {
+    if (isOpen) activeOption.current?.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex, isOpen]);
 
   const handleSelect = (building: Building) => {
     setQuery(building.name);
@@ -45,7 +58,9 @@ export const CampusSearch: React.FC<CampusSearchProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!isOpen && (e.key === 'ArrowDown' || e.key === 'Enter')) {
+    if (!isOpen && ['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) {
+      e.preventDefault();
+      setActiveIndex(e.key === 'ArrowUp' ? Math.max(0, suggestions.length - 1) : 0);
       setIsOpen(true);
       return;
     }
@@ -60,15 +75,17 @@ export const CampusSearch: React.FC<CampusSearchProps> = ({
     } else if (e.key === 'Enter' && suggestions[activeIndex]) {
       e.preventDefault();
       handleSelect(suggestions[activeIndex]);
-    } else if (e.key === 'Escape') {
+    } else if (e.key === 'Escape' && isOpen) {
+      e.preventDefault();
+      e.stopPropagation();
       setIsOpen(false);
     }
   };
 
   return (
     <div className="relative">
-      <label htmlFor="campus-building-search" className="sr-only">
-        Search campus buildings and facilities
+      <label htmlFor={inputId} className="sr-only">
+        {label}
       </label>
       <div className="relative flex items-center">
         <Search
@@ -77,11 +94,13 @@ export const CampusSearch: React.FC<CampusSearchProps> = ({
         />
         <input
           ref={inputRef}
-          id="campus-building-search"
+          id={inputId}
+          autoFocus={autoFocus}
           type="text"
           role="combobox"
           aria-expanded={isOpen}
-          aria-controls="campus-search-suggestions"
+          aria-controls={isOpen ? listId : undefined}
+          aria-activedescendant={isOpen && suggestions[activeIndex] ? `${listId}-${activeIndex}` : undefined}
           aria-autocomplete="list"
           value={query}
           onChange={(e) => {
@@ -90,10 +109,7 @@ export const CampusSearch: React.FC<CampusSearchProps> = ({
             setIsOpen(true);
           }}
           onFocus={() => setIsOpen(true)}
-          onBlur={() => {
-            // Delay close slightly so suggestion clicks register cleanly
-            setTimeout(() => setIsOpen(false), 150);
-          }}
+          onBlur={() => setIsOpen(false)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           className="w-full pl-9 pr-9 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-colors"
@@ -112,12 +128,13 @@ export const CampusSearch: React.FC<CampusSearchProps> = ({
 
       {isOpen && (
         <ul
-          id="campus-search-suggestions"
+          id={listId}
+          aria-label={label}
           role="listbox"
           className="absolute z-30 left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-lg shadow-lg max-h-72 overflow-y-auto divide-y divide-slate-100"
         >
           {suggestions.length === 0 ? (
-            <li className="px-3.5 py-3 text-xs text-slate-500">
+            <li role="presentation" className="px-3.5 py-3 text-xs text-slate-500">
               No matching campus building found.
             </li>
           ) : (
@@ -128,12 +145,11 @@ export const CampusSearch: React.FC<CampusSearchProps> = ({
                   key={bldg.id}
                   role="option"
                   aria-selected={isHighlighted}
-                >
-                  <button
-                    type="button"
+                  id={`${listId}-${index}`}
+                  ref={isHighlighted ? activeOption : undefined}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => handleSelect(bldg)}
-                    className={`w-full text-left px-3.5 py-2.5 flex items-center gap-3 transition-colors ${
+                    className={`cursor-pointer w-full text-left px-3.5 py-2.5 flex items-center gap-3 transition-colors ${
                       isHighlighted ? 'bg-blue-50 text-slate-900' : 'hover:bg-slate-50 text-slate-800'
                     }`}
                   >
@@ -149,7 +165,6 @@ export const CampusSearch: React.FC<CampusSearchProps> = ({
                         {bldg.confirmedFloors ? ` · ${bldg.confirmedFloors} Floors` : ''}
                       </span>
                     </span>
-                  </button>
                 </li>
               );
             })

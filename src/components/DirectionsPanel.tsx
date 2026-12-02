@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowUpDown,
   Footprints,
   MapPin,
-  Search,
   X,
 } from 'lucide-react';
 import type { BuildingId, StartingLocationId, WalkingRoute } from '../types/campus';
 import { BUILDING_BY_ID, CAMPUS_BUILDINGS } from '../data/buildings';
+import { CampusSearch } from './CampusSearch';
 
 interface DirectionsPanelProps {
   startLocationId: StartingLocationId;
@@ -16,7 +16,6 @@ interface DirectionsPanelProps {
   onChangeStart: (startId: StartingLocationId) => void;
   onChangeDestination: (destId: BuildingId | null) => void;
   onClearRoute: () => void;
-  onHighlightBuilding: (buildingId: BuildingId) => void;
 }
 
 export const DirectionsPanel: React.FC<DirectionsPanelProps> = ({
@@ -26,26 +25,20 @@ export const DirectionsPanel: React.FC<DirectionsPanelProps> = ({
   onChangeStart,
   onChangeDestination,
   onClearRoute,
-  onHighlightBuilding,
 }) => {
-  const [destQuery, setDestQuery] = useState('');
-  const [showDestSuggestions, setShowDestSuggestions] = useState(false);
+  const startId = useId();
+  const changeDestinationButton = useRef<HTMLButtonElement>(null);
+  const focusChangeButton = useRef(false);
+  const [focusDestinationSearch, setFocusDestinationSearch] = useState(false);
 
-  const filteredDestinations = CAMPUS_BUILDINGS.filter((b) => {
-    const q = destQuery.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      b.name.toLowerCase().includes(q) ||
-      b.legendLabel.toLowerCase().includes(q) ||
-      b.searchAliases.some((a) => a.toLowerCase().includes(q))
-    );
-  });
+  const editDestination = () => {
+    setFocusDestinationSearch(true);
+    onChangeDestination(null);
+  };
 
-  const handleSelectDestination = (id: BuildingId) => {
-    setDestQuery('');
-    setShowDestSuggestions(false);
-    onChangeDestination(id);
-    onHighlightBuilding(id);
+  const clearRoute = () => {
+    setFocusDestinationSearch(true);
+    onClearRoute();
   };
 
   const handleSwapLocations = () => {
@@ -56,6 +49,13 @@ export const DirectionsPanel: React.FC<DirectionsPanelProps> = ({
   };
 
   const selectedDestination = destinationId ? BUILDING_BY_ID[destinationId] : null;
+  useEffect(() => {
+    if (destinationId && focusChangeButton.current) {
+      focusChangeButton.current = false;
+      changeDestinationButton.current?.focus();
+    }
+  }, [destinationId]);
+
   const sameStartAndEnd = destinationId !== null && startLocationId === destinationId;
 
   return (
@@ -67,13 +67,13 @@ export const DirectionsPanel: React.FC<DirectionsPanelProps> = ({
               Walking Directions
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Routed strictly along verified pedestrian pathways
+              Illustrative routes based on the prototype map
             </p>
           </div>
           {(destinationId || activeRoute) && (
             <button
               type="button"
-              onClick={onClearRoute}
+              onClick={clearRoute}
               className="px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0"
             >
               Clear Route
@@ -84,14 +84,14 @@ export const DirectionsPanel: React.FC<DirectionsPanelProps> = ({
         {/* Manual Starting Location Selector */}
         <div className="space-y-1.5">
           <label
-            htmlFor="walking-start-select"
+            htmlFor={startId}
             className="block text-xs font-semibold text-slate-700"
           >
             Starting Location (Manual Selection)
           </label>
           <div className="flex items-center gap-2">
             <select
-              id="walking-start-select"
+              id={startId}
               value={startLocationId}
               onChange={(e) => onChangeStart(e.target.value as StartingLocationId)}
               className="flex-1 min-w-0 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
@@ -120,12 +120,9 @@ export const DirectionsPanel: React.FC<DirectionsPanelProps> = ({
 
         {/* Searchable Destination Building */}
         <div className="space-y-1.5 relative">
-          <label
-            htmlFor="walking-dest-search"
-            className="block text-xs font-semibold text-slate-700"
-          >
+          <p className="block text-xs font-semibold text-slate-700">
             Destination Building
-          </label>
+          </p>
 
           {selectedDestination ? (
             <div className="flex items-center justify-between gap-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg">
@@ -141,10 +138,8 @@ export const DirectionsPanel: React.FC<DirectionsPanelProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  onChangeDestination(null);
-                  setShowDestSuggestions(true);
-                }}
+                onClick={editDestination}
+                ref={changeDestinationButton}
                 aria-label="Select another destination"
                 className="text-xs font-medium text-blue-700 hover:text-blue-900 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
               >
@@ -153,53 +148,17 @@ export const DirectionsPanel: React.FC<DirectionsPanelProps> = ({
               </button>
             </div>
           ) : (
-            <div className="relative">
-              <Search
-                className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none"
-                aria-hidden="true"
-              />
-              <input
-                id="walking-dest-search"
-                type="text"
-                value={destQuery}
-                onChange={(e) => {
-                  setDestQuery(e.target.value);
-                  setShowDestSuggestions(true);
-                }}
-                onFocus={() => setShowDestSuggestions(true)}
-                onBlur={() => setTimeout(() => setShowDestSuggestions(false), 150)}
-                placeholder="Search destination building..."
-                className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
-              />
-
-              {showDestSuggestions && (
-                <ul className="absolute z-30 left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-lg shadow-lg max-h-56 overflow-y-auto divide-y divide-slate-100">
-                  {filteredDestinations.length === 0 ? (
-                    <li className="px-3 py-2.5 text-xs text-slate-500">
-                      No matching destination building.
-                    </li>
-                  ) : (
-                    filteredDestinations.map((b) => (
-                      <li key={b.id}>
-                        <button
-                          type="button"
-                          onMouseDown={(e) => e.preventDefault()}
-                          onClick={() => handleSelectDestination(b.id)}
-                          className="w-full text-left px-3 py-2 flex items-center gap-2.5 hover:bg-slate-50 transition-colors"
-                        >
-                          <span
-                            className="w-3 h-3 rounded-xs border border-black/15 shrink-0"
-                            style={{ backgroundColor: b.color }}
-                            aria-hidden="true"
-                          />
-                          <span className="text-sm text-slate-800 truncate">{b.name}</span>
-                        </button>
-                      </li>
-                    ))
-                  )}
-                </ul>
-              )}
-            </div>
+            <CampusSearch
+              label="Destination building"
+              placeholder="Search destination building..."
+              showAllOnEmpty
+              autoFocus={focusDestinationSearch}
+              onSelectBuilding={(id) => {
+                setFocusDestinationSearch(false);
+                focusChangeButton.current = true;
+                onChangeDestination(id);
+              }}
+            />
           )}
         </div>
       </div>
@@ -218,10 +177,10 @@ export const DirectionsPanel: React.FC<DirectionsPanelProps> = ({
               How campus walking routes work
             </p>
             <p>
-              Select a starting location above and search for any of the 16 campus buildings as your destination. GABAY highlights the route using only verified pedestrian pathways and distinguishes it from ordinary campus roads.
+              Select a starting location above and search for any of the 16 campus buildings as your destination. GABAY highlights the route along paths drawn on the prototype map.
             </p>
             <p className="text-slate-500">
-              No shortcuts across lawns or unverified entrances are assumed.
+              Campus staff still need to verify entrances and walking paths before these routes can be used for wayfinding.
             </p>
           </div>
         )}
@@ -231,7 +190,7 @@ export const DirectionsPanel: React.FC<DirectionsPanelProps> = ({
             <div className="flex items-center justify-between text-xs text-slate-600 pb-3 border-b border-slate-200">
               <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
                 <Footprints className="w-4 h-4 text-blue-700" aria-hidden="true" />
-                Verified Pedestrian Route
+                Illustrative Pedestrian Route
               </span>
               <span className="tabular-nums text-slate-500">
                 {activeRoute.steps.length} {activeRoute.steps.length === 1 ? 'segment' : 'segments'}
@@ -271,17 +230,14 @@ export const DirectionsPanel: React.FC<DirectionsPanelProps> = ({
         <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => {
-              onChangeDestination(null);
-              setShowDestSuggestions(true);
-            }}
+            onClick={editDestination}
             className="flex-1 px-3 py-2 text-xs font-semibold text-slate-800 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors whitespace-nowrap"
           >
             Select Another Destination
           </button>
           <button
             type="button"
-            onClick={onClearRoute}
+            onClick={clearRoute}
             className="px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 bg-slate-200/70 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap"
           >
             Clear Route
