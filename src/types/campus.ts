@@ -68,7 +68,29 @@ export interface RoomRegionSlot {
   svgPath: string;
   labelPoint: { x: number; y: number };
   status: 'awaiting-room-data';
-  assignedRoomId?: string;
+}
+
+export interface RoomIdentity {
+  id: string;
+  buildingId: BuildingId;
+  floor: FloorLevel;
+}
+
+export interface RoomMetadata {
+  displayName: string;
+  verification: 'synthetic-demo';
+  scheduleStatus: 'not-configured';
+  availability: 'unknown';
+}
+
+export interface Room extends RoomIdentity {
+  metadata: RoomMetadata;
+}
+
+/** Prototype association with a drawing region, separate from the room record. */
+export interface RoomRegionAssignment {
+  roomId: RoomIdentity['id'];
+  slotId: RoomRegionSlot['id'];
 }
 
 export interface BuildingFloorPlan {

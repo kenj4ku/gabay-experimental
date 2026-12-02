@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import {
   ArrowLeft,
   CalendarClock,
@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { Building, BuildingId, FloorLevel, RoomRegionSlot } from '../types/campus';
 import { FLOOR_PLANS } from '../data/floorPlans';
+import { findRoomForRegion } from '../data/rooms';
 
 interface IndoorFloorPlanViewProps {
   building: Building;
@@ -26,12 +27,14 @@ export const IndoorFloorPlanView: React.FC<IndoorFloorPlanViewProps> = ({
   onReturnToBuildingInfo,
   onReturnToCampusMap,
 }) => {
+  const roomDetailsId = useId();
   const floorPlan = FLOOR_PLANS[building.id];
   const [selectedRoomSlotId, setSelectedRoomSlotId] = useState<string | null>(null);
 
   const currentFloorData = floorPlan ? floorPlan.floors[activeFloor] : null;
   const selectedSlot: RoomRegionSlot | null =
     currentFloorData?.roomSlots.find((s) => s.id === selectedRoomSlotId) ?? null;
+  const selectedRoom = selectedSlot ? findRoomForRegion(selectedSlot) : undefined;
 
   const handleFloorChange = (nextFloor: FloorLevel) => {
     setSelectedRoomSlotId(null);
@@ -146,9 +149,9 @@ export const IndoorFloorPlanView: React.FC<IndoorFloorPlanViewProps> = ({
           </div>
         </div>
       ) : (
-        <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
           {/* Interactive SVG Floor Plan Canvas */}
-          <div className="flex-1 flex flex-col p-4 lg:p-6 overflow-auto">
+          <div className="flex-1 min-h-0 flex flex-col p-4 lg:p-6 overflow-auto">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div className="flex items-center gap-2 text-xs text-slate-600">
                 <Layers className="w-4 h-4 text-blue-700" aria-hidden="true" />
@@ -209,12 +212,16 @@ export const IndoorFloorPlanView: React.FC<IndoorFloorPlanViewProps> = ({
                 {/* Independent Clickable Room Region Slots */}
                 {currentFloorData.roomSlots.map((slot) => {
                   const isSlotSelected = selectedRoomSlotId === slot.id;
+                  const room = findRoomForRegion(slot);
                   return (
                     <g
                       key={slot.id}
                       role="button"
                       tabIndex={0}
-                      aria-label={`${slot.slotCode}, awaiting verified room assignment`}
+                      aria-label={room
+                        ? `${slot.slotCode}, ${room.metadata.displayName}, synthetic demonstration`
+                        : `${slot.slotCode}, awaiting verified room assignment`}
+                      aria-controls={roomDetailsId}
                       aria-pressed={isSlotSelected}
                       onClick={() => setSelectedRoomSlotId(slot.id)}
                       onKeyDown={(e) => {
@@ -256,7 +263,7 @@ export const IndoorFloorPlanView: React.FC<IndoorFloorPlanViewProps> = ({
                         fontFamily="DM Sans, sans-serif"
                         className="pointer-events-none"
                       >
-                        Room Data Pending
+                        {room ? 'Demo room' : 'Room Data Pending'}
                       </text>
                     </g>
                   );
@@ -270,8 +277,30 @@ export const IndoorFloorPlanView: React.FC<IndoorFloorPlanViewProps> = ({
           </div>
 
           {/* Room Region Readiness & Integration Architecture Inspector */}
-          <div className="lg:w-80 shrink-0 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 p-5 overflow-y-auto space-y-5">
-            {selectedSlot ? (
+          <div id={roomDetailsId} className="max-h-[45dvh] lg:max-h-none lg:w-80 shrink-0 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 p-5 overflow-y-auto space-y-5">
+            {selectedRoom && selectedSlot ? (
+              <article className="space-y-3">
+                <h3 className="font-display text-base font-semibold text-slate-900">
+                  {selectedRoom.metadata.displayName}
+                </h3>
+                <p className="text-xs text-slate-600">
+                  This room uses synthetic data. Its schematic placement is illustrative and awaits
+                  campus verification.
+                </p>
+                <dl className="space-y-2 text-xs text-slate-700">
+                  <div><dt className="font-semibold">Room ID</dt><dd>{selectedRoom.id}</dd></div>
+                  <div><dt className="font-semibold">Building</dt><dd>{building.name}</dd></div>
+                  <div><dt className="font-semibold">Floor</dt><dd>{currentFloorData.label}</dd></div>
+                  <div>
+                    <dt className="font-semibold">Schematic region</dt>
+                    <dd>{selectedSlot.slotCode} ({selectedSlot.id})</dd>
+                  </div>
+                  <div><dt className="font-semibold">Verification</dt><dd>Synthetic demonstration</dd></div>
+                  <div><dt className="font-semibold">Schedule</dt><dd>Not configured</dd></div>
+                  <div><dt className="font-semibold">Availability</dt><dd>Unknown</dd></div>
+                </dl>
+              </article>
+            ) : selectedSlot ? (
               <div className="space-y-4">
                 <div>
                   <p className="text-xs text-slate-500">
@@ -307,13 +336,6 @@ export const IndoorFloorPlanView: React.FC<IndoorFloorPlanViewProps> = ({
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setSelectedRoomSlotId(null)}
-                  className="w-full px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
-                >
-                  Clear Region Selection
-                </button>
               </div>
             ) : (
               <div className="space-y-4">
@@ -327,7 +349,7 @@ export const IndoorFloorPlanView: React.FC<IndoorFloorPlanViewProps> = ({
                   <div className="flex items-start gap-2">
                     <ShieldCheck className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
-                      No unverified room names or room numbers are shown prior to official floor plan confirmation.
+                      Room assignments are pending campus verification. Demonstration rooms are labeled as synthetic.
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 leading-relaxed">
@@ -335,6 +357,15 @@ export const IndoorFloorPlanView: React.FC<IndoorFloorPlanViewProps> = ({
                   </p>
                 </div>
               </div>
+            )}
+            {selectedSlot && (
+              <button
+                  type="button"
+                  onClick={() => setSelectedRoomSlotId(null)}
+                  className="w-full px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+                >
+                  Clear Region Selection
+                </button>
             )}
           </div>
         </div>
