@@ -3,7 +3,7 @@ import type { CampusBuildingOrFacility, FloorRoomSpace } from '../types/gabay';
 export const CAMPUS_MAP_IMAGE = '/assets/aistudio/image_1e341961.png';
 export const CAMPUS_MAP_SIZE = 1254;
 
-export const CSD_FLOORPLAN_IMAGE = '/assets/aistudio/image_9eac277f.png';
+export const CSD_FLOORPLAN_IMAGE = '/assets/aistudio/csd-floorplan-b8299d0d.png';
 export const CSD_FLOORPLAN_SIZE = 1280;
 
 export const INITIAL_CAMPUS_ENTRIES: CampusBuildingOrFacility[] = [

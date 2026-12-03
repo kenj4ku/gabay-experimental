@@ -164,8 +164,27 @@ function loadInitialState(): PersistedState {
       ) {
         return {
           accounts: parsed.accounts,
-          buildings: parsed.buildings,
-          rooms: parsed.rooms,
+          // Update only exact legacy fixture text. Keep local edits and record IDs.
+          buildings: parsed.buildings.map((building) => {
+            if (building?.id === 'salceda-building' && building.mapLabel === 'SALCEDA BLDGG') {
+              return { ...building, mapLabel: 'SALCEDA BLDG' };
+            }
+            const legacyDescription = 'Two-story academic building housing lecture classrooms (ECB 11-19, ECB 201-205) and computer laboratories (CL 2-CL 5), alongside department faculty offices.';
+            if (building?.id === 'computer-studies-department' && building.description === legacyDescription) {
+              return { ...building, description: legacyDescription.replace('(CL 2-CL 5)', '(CL 1-CL 5)') };
+            }
+            return building;
+          }),
+          rooms: parsed.rooms.map((room) => {
+            if (room?.id !== 'csd-2f-cl3-north') return room;
+            return {
+              ...room,
+              label: room.label === 'CL 3' ? 'CL 1' : room.label,
+              description: room.description === 'Computer Laboratory 3 (North Wing, adjacent to CS Faculty Office).'
+                ? 'Computer Laboratory 1 (North Wing, adjacent to CS Faculty Office).'
+                : room.description,
+            };
+          }),
           faculty: parsed.faculty,
           schedules: parsed.schedules,
           consultations: parsed.consultations,

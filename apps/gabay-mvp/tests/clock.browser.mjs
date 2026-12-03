@@ -1,10 +1,13 @@
 // Run after building: node --import tsx tests/clock.browser.mjs
 // Playwright can be installed locally or provided via PLAYWRIGHT_MODULE.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { INITIAL_ACCOUNTS } from '../src/data/demoSeed.ts';
+
+import { CSD_FLOORPLAN_IMAGE } from '../src/data/campusData.ts';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -77,6 +80,7 @@ try {
     await page.clock.runFor(1000);
     await page.locator('header time[datetime="2027-01-02T00:00:01+08:00"]').waitFor();
     await nav('Walking Directions');
+    assert.match(await page.locator('option[value="salceda-building"]').first().textContent(), /SALCEDA BLDG\)\s*$/);
     for (const [start, end, endpoint] of [
       ['guard-house', 'audio-visual-room', '712,864'],
       ['computer-studies-department', 'audio-visual-room', '712,864'],
@@ -92,11 +96,78 @@ try {
     await page.locator('svg[viewBox="460 650 730 585"]').waitFor();
     await button('SECOND FLOOR').click({ force: true });
     const floor = page.locator('svg[viewBox="460 18 730 585"]');
+    const image = floor.locator('image');
+    assert.equal(await image.getAttribute('href'), CSD_FLOORPLAN_IMAGE);
+    assert.notEqual(CSD_FLOORPLAN_IMAGE, '/assets/aistudio/image_9eac277f.png');
+    const asset = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      return [img.naturalWidth, img.naturalHeight];
+    }, CSD_FLOORPLAN_IMAGE);
+    assert.ok(asset.every((size) => size > 0));
+    const hash = createHash('sha256').update(await page.evaluate(async (src) =>
+      Array.from(new Uint8Array(await (await fetch(src)).arrayBuffer())), CSD_FLOORPLAN_IMAGE)
+      .then((bytes) => Buffer.from(bytes))).digest('hex');
+    assert.ok(CSD_FLOORPLAN_IMAGE.endsWith('-' + hash.slice(0, 8) + '.png'));
+
     for (const label of ['CL 1', 'CL 3']) {
       await floor.getByRole('button', { name: new RegExp('^' + label + ' ') }).press('Enter');
       await page.getByRole('heading', { name: label, exact: true }).waitFor();
     }
     console.log(width + 'px: AVR and Salceda route endpoints, both floor crops, and CL 1 / CL 3 selection');
+    // Seed the same v2 storage shape with the old label and local edits.
+    // The desktop case uses the exact v2 Salceda spelling. The mobile case
+    // represents a browser that retained the pre-v2 typo.
+    const key = 'gabay_groupmate_mvp_v1';
+    const expected = await page.evaluate(({ key, mobile }) => {
+      const state = JSON.parse(localStorage.getItem(key));
+      const north = state.rooms.find((room) => room.id === 'csd-2f-cl3-north');
+      north.label = 'CL 3';
+      north.description = 'Computer Laboratory 3 (North Wing, adjacent to CS Faculty Office).';
+      north.capacity = 47;
+      const csd = state.buildings.find((building) => building.id === 'computer-studies-department');
+      csd.description = csd.description.replace('(CL 1-CL 5)', '(CL 2-CL 5)');
+      const salceda = state.buildings.find((building) => building.id === 'salceda-building');
+      if (mobile) salceda.mapLabel = 'SALCEDA BLDGG';
+      salceda.description = 'Local Salceda notes';
+      state.demoTimeOverride = '08:15';
+      state.schedules[0].subjectCode = 'SAVED-V2';
+      state.qrScanLogs = [{
+        id: 'saved-v2-scan', timestamp: '2026-12-03T07:31:00+08:00',
+        scannedValue: 'synthetic-scan', personName: 'Demo Faculty', accountRole: 'faculty',
+        validationResult: 'Accepted - Entry', message: 'Saved demonstration scan',
+      }];
+      localStorage.setItem(key, JSON.stringify(state));
+      const { authenticatedUserId, schedules, qrScanLogs, demoTimeOverride } = state;
+      return { authenticatedUserId, schedules, qrScanLogs, demoTimeOverride };
+    }, { key, mobile });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await clock.waitFor();
+    await nav('Walking Directions');
+    assert.match(await page.locator('option[value="salceda-building"]').first().textContent(), /SALCEDA BLDG\)\s*$/);
+    await nav('Classroom Directory');
+    await button('SECOND FLOOR').click({ force: true });
+    await floor.getByRole('button', { name: /^CL 1 / }).press('Enter');
+    await page.getByRole('heading', { name: 'CL 1', exact: true }).waitFor();
+    assert.equal(await floor.locator('image').getAttribute('href'), CSD_FLOORPLAN_IMAGE);
+    const saved = await page.evaluate((key) => {
+      const { authenticatedUserId, schedules, qrScanLogs, demoTimeOverride, rooms, buildings } = JSON.parse(localStorage.getItem(key));
+      return {
+        preserved: { authenticatedUserId, schedules, qrScanLogs, demoTimeOverride },
+        north: rooms.find((room) => room.id === 'csd-2f-cl3-north'),
+        salceda: buildings.find((building) => building.id === 'salceda-building'),
+        csd: buildings.find((building) => building.id === 'computer-studies-department'),
+      };
+    }, key);
+    assert.deepEqual(saved.preserved, expected);
+    assert.equal(saved.north.label, 'CL 1');
+    assert.match(saved.north.description, /^Computer Laboratory 1 /);
+    assert.equal(saved.north.capacity, 47);
+    assert.equal(saved.salceda.mapLabel, 'SALCEDA BLDG');
+    assert.equal(saved.salceda.description, 'Local Salceda notes');
+    assert.ok(saved.csd.description.includes('(CL 1-CL 5)'));
+    console.log(width + 'px: fresh and v2-upgrade labels, versioned artwork, and saved state');
     await context.close();
     console.log(width + 'px: live ticking and midnight rollover, simulated override, refresh, live mode, demo reset');
   }
