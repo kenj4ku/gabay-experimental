@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { useGabay } from '../context/GabayContext';
 import { CAMPUS_MAP_IMAGE, CAMPUS_MAP_SIZE } from '../data/campusData';
-import { findShortestWalkingRoute } from '../data/walkingGraph';
+import { findShortestCampusRoute } from '../data/walkingGraph';
 import { InteractiveSvgViewport } from './InteractiveSvgViewport';
 
 export const WalkingDirectionsModule: React.FC = () => {
@@ -35,7 +35,7 @@ export const WalkingDirectionsModule: React.FC = () => {
 
   const route = useMemo(() => {
     if (routeCleared || !startEntry || !endEntry) return null;
-    return findShortestWalkingRoute(startEntry.graphNodeId, endEntry.graphNodeId);
+    return findShortestCampusRoute(startEntry.graphNodeId, endEntry.graphNodeId);
   }, [routeCleared, startEntry, endEntry]);
 
   const handleSwap = () => {
@@ -73,7 +73,7 @@ export const WalkingDirectionsModule: React.FC = () => {
               Campus Walking Directions
             </h2>
             <p className="text-xs text-slate-500">
-              Manually choose your starting location (&ldquo;YOU ARE HERE&rdquo;) and destination. Routes follow verified campus roads and paved walkways on the 3D map.
+              Manually choose your starting location (&ldquo;YOU ARE HERE&rdquo;) and destination. Illustrative routes require on-campus verification.
             </p>
           </div>
           <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
@@ -187,13 +187,8 @@ export const WalkingDirectionsModule: React.FC = () => {
               <div className="flex items-center gap-3 text-xs text-slate-600">
                 <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
                   <Footprints className="w-4 h-4 text-orange-600" />
-                  Verified Campus Path Overlay
+                  Illustrative Campus Path Overlay
                 </span>
-                {route && (
-                  <span className="tabular-nums text-slate-500">
-                    · ~{route.estimatedMeters} m ({route.estimatedMinutes} min walk)
-                  </span>
-                )}
               </div>
             }
           >
@@ -370,11 +365,7 @@ export const WalkingDirectionsModule: React.FC = () => {
                 Step-by-Step Walking Guide
               </h3>
               {route && !routeCleared ? (
-                <div className="flex items-center gap-2 text-xs text-slate-600 mt-1 tabular-nums">
-                  <span>~{route.estimatedMeters} meters</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Est. {route.estimatedMinutes} min walk</span>
-                </div>
+                <p className="mt-1 text-xs text-slate-600">Illustrative route: distance and walking time unavailable.</p>
               ) : (
                 <p className="text-xs text-slate-500 mt-1">
                   Select a start and destination to generate campus walking steps.
@@ -420,7 +411,7 @@ export const WalkingDirectionsModule: React.FC = () => {
             <div>
               <p className="font-semibold text-slate-800">Manual Position Selection</p>
               <p className="mt-0.5 leading-relaxed">
-                GABAY does not use live GPS tracking. Walking routes are computed exclusively along paved campus roads and walkways verified in the 3D campus map.
+                Routes end at illustrated paved or roadside approaches. Confirm building entrances on campus and follow posted signs.
               </p>
             </div>
           </div>

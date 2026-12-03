@@ -1,5 +1,5 @@
 // Predefined graph-based pedestrian routing network aligned to image_1e341961.png (1254x1254)
-// Uses ONLY verified paved roads, sidewalks, and interior campus walkways visible on the 3D map.
+// Illustrative graph. Paths and access points require on-campus verification.
 // Uses A* (with Euclidean admissible heuristic) over the connected pedestrian graph.
 
 export interface GraphNode {
@@ -17,187 +17,121 @@ export interface GraphEdge {
 }
 
 export const WALKING_NODES: Record<string, GraphNode> = {
-  // Primary Road Intersections
-  'r-north-west': { id: 'r-north-west', x: 357, y: 149, label: 'Northwest road corner' },
-  'r-north-center': { id: 'r-north-center', x: 650, y: 149, label: 'North-central road junction' },
-  'r-north-east': { id: 'r-north-east', x: 958, y: 149, label: 'Northeast road corner' },
-
-  'r-mid-west': { id: 'r-mid-west', x: 357, y: 485, label: 'Mid-west road junction' },
-  'r-mid-center': { id: 'r-mid-center', x: 650, y: 485, label: 'Central campus crossroads' },
-  'r-mid-east': { id: 'r-mid-east', x: 958, y: 485, label: 'Mid-east road junction' },
-
-  'r-south-west': { id: 'r-south-west', x: 357, y: 937, label: 'Southwest road corner' },
-  'r-south-center': { id: 'r-south-center', x: 650, y: 937, label: 'South-central road intersection' },
-  'r-south-gate': { id: 'r-south-gate', x: 798, y: 937, label: 'Main entrance road junction' },
-  'r-south-east': { id: 'r-south-east', x: 958, y: 937, label: 'Southeast road corner' },
-
-  // Road Frontage & Verified Walkway Junctions
-  'w-entrep-bldg': { id: 'w-entrep-bldg', x: 357, y: 149, label: 'Entrepreneurship Bldg corner' },
-  'w-dormstel': { id: 'w-dormstel', x: 842, y: 149, label: 'North road by Dormstel' },
-  'w-gym-nw': { id: 'w-gym-nw', x: 357, y: 215, label: 'West road at Gym north walkway' },
-  'w-tech': { id: 'w-tech', x: 357, y: 377, label: 'West road by Technology Bldg' },
-  'w-gym-sw': { id: 'w-gym-sw', x: 357, y: 405, label: 'West road at Gym south walkway' },
-  'w-pdmo': { id: 'w-pdmo', x: 357, y: 504, label: 'West road by Physical Dev. Mgmt. Office' },
-  'w-rdepo': { id: 'w-rdepo', x: 357, y: 573, label: 'West road by R&D Ext. Office' },
-  'w-auto': { id: 'w-auto', x: 357, y: 678, label: 'West road by Automotive Bldg' },
-  'w-csd-west': { id: 'w-csd-west', x: 357, y: 698, label: 'West road at CSD-Admin walkway' },
-  'w-registrar': { id: 'w-registrar', x: 357, y: 837, label: 'West road by Registrar' },
-
-  'w-csd-admin-mid': { id: 'w-csd-admin-mid', x: 506, y: 698, label: 'Central walkway between CSD and Admin Bldg' },
-  'w-csd-admin-east': { id: 'w-csd-admin-east', x: 650, y: 698, label: 'Central avenue at CSD-Admin walkway' },
-
-  'w-lounge-top': { id: 'w-lounge-top', x: 650, y: 190, label: 'Central avenue by North Lounge' },
-  'w-ftl': { id: 'w-ftl', x: 650, y: 283, label: 'Central avenue by FTL' },
-  'w-gym-east': { id: 'w-gym-east', x: 650, y: 312, label: 'Central avenue at Gym east walkway' },
-  'w-canteen': { id: 'w-canteen', x: 650, y: 406, label: 'Central avenue by Canteen' },
-  'w-student-services': { id: 'w-student-services', x: 650, y: 555, label: 'Central avenue by Student Services' },
-  'w-lounge-mid': { id: 'w-lounge-mid', x: 650, y: 647, label: 'Central avenue by Lounge' },
-  'w-admin-east': { id: 'w-admin-east', x: 650, y: 732, label: 'Central avenue by Admin Bldg' },
-  'w-avr': { id: 'w-avr', x: 650, y: 860, label: 'Central avenue by AVR' },
-
-  'w-nd-south': { id: 'w-nd-south', x: 859, y: 485, label: 'Middle road south of Nursing Dept' },
-  'w-nd-east': { id: 'w-nd-east', x: 958, y: 315, label: 'East road by Nursing Dept' },
-  'w-entrep-stalls': { id: 'w-entrep-stalls', x: 958, y: 537, label: 'East road by Entrep Stalls' },
-  'w-salceda-east': { id: 'w-salceda-east', x: 958, y: 700, label: 'East road by Salceda Bldg' },
-  'w-salceda-south': { id: 'w-salceda-south', x: 843, y: 937, label: 'South road at Salceda plaza' },
-
-  // Verified Building & Facility Destination Access Points
-  'n-guard-house': { id: 'n-guard-house', x: 768, y: 1214, label: 'Guard House', isBuildingAccess: true },
-  'n-sidewalk-shed': { id: 'n-sidewalk-shed', x: 782, y: 1082, label: 'Sidewalk Shed', isBuildingAccess: true },
-  'n-avr': { id: 'n-avr', x: 672, y: 860, label: 'Audio Visual Room (AVR)', isBuildingAccess: true },
-  'n-elevated-sidewalk': { id: 'n-elevated-sidewalk', x: 658, y: 698, label: 'Elevated Sidewalk', isBuildingAccess: true },
-  'n-admin': { id: 'n-admin', x: 506, y: 710, label: 'Administration Building', isBuildingAccess: true },
-  'n-csd': { id: 'n-csd', x: 506, y: 668, label: 'Computer Studies Department (CSD)', isBuildingAccess: true },
-  'n-registrar': { id: 'n-registrar', x: 340, y: 837, label: 'Registrar', isBuildingAccess: true },
-  'n-automotive': { id: 'n-automotive', x: 344, y: 678, label: 'Automotive Building', isBuildingAccess: true },
-  'n-rdepo': { id: 'n-rdepo', x: 328, y: 573, label: 'R&D Extension Production Office', isBuildingAccess: true },
-  'n-pdmo': { id: 'n-pdmo', x: 328, y: 504, label: 'Physical Development Management Office', isBuildingAccess: true },
-  'n-tech': { id: 'n-tech', x: 347, y: 377, label: 'Technology Bldg', isBuildingAccess: true },
-  'n-entrep-bldg': { id: 'n-entrep-bldg', x: 330, y: 149, label: 'Entrepreneurship Bldg', isBuildingAccess: true },
-  'n-gym': { id: 'n-gym', x: 442, y: 405, label: 'Gymnasium', isBuildingAccess: true },
-  'n-gym-nw': { id: 'n-gym-nw', x: 442, y: 215, label: 'Gymnasium (Northwest Walkway)', isBuildingAccess: false },
-  'n-gym-e': { id: 'n-gym-e', x: 620, y: 312, label: 'Gymnasium (East Walkway)', isBuildingAccess: false },
-  'n-dormstel': { id: 'n-dormstel', x: 842, y: 121, label: 'Dormstel', isBuildingAccess: true },
-  'n-ftl': { id: 'n-ftl', x: 725, y: 283, label: 'Food Technology Laboratories (FTL)', isBuildingAccess: true },
-  'n-canteen': { id: 'n-canteen', x: 717, y: 406, label: 'Canteen', isBuildingAccess: true },
-  'n-nd': { id: 'n-nd', x: 859, y: 441, label: 'Nursing Department (ND)', isBuildingAccess: true },
-  'n-student-services': { id: 'n-student-services', x: 704, y: 555, label: 'Center for Student Services', isBuildingAccess: true },
-  'n-lounge': { id: 'n-lounge', x: 712, y: 647, label: 'Lounge', isBuildingAccess: true },
-  'n-salceda': { id: 'n-salceda', x: 843, y: 817, label: 'Salceda Building', isBuildingAccess: true },
-  'n-entrep-stalls': { id: 'n-entrep-stalls', x: 976, y: 537, label: 'Entrep Stalls', isBuildingAccess: true },
+  'r-north-west': { id: 'r-north-west', x: 352, y: 136, label: "Northwest road corner" },
+  'r-north-center': { id: 'r-north-center', x: 649, y: 142, label: "North-central junction" },
+  'r-north-east-bend': { id: 'r-north-east-bend', x: 938, y: 158, label: "Northeast road bend" },
+  'r-north-east': { id: 'r-north-east', x: 958, y: 177, label: "Northeast road corner" },
+  'r-mid-west': { id: 'r-mid-west', x: 354, y: 483, label: "Mid-west junction" },
+  'r-mid-center': { id: 'r-mid-center', x: 649, y: 483, label: "Central crossroads" },
+  'r-mid-east': { id: 'r-mid-east', x: 957, y: 483, label: "Mid-east junction" },
+  'r-south-west': { id: 'r-south-west', x: 354, y: 933, label: "Southwest road corner" },
+  'r-south-center': { id: 'r-south-center', x: 649, y: 934, label: "South-central junction" },
+  'r-south-gate': { id: 'r-south-gate', x: 797, y: 938, label: "Main entrance road junction" },
+  'r-south-east': { id: 'r-south-east', x: 957, y: 934, label: "Southeast road corner" },
+  'n-entrep-bldg': { id: 'n-entrep-bldg', x: 338, y: 146, label: "Entrepreneurship Building roadside approach" },
+  'n-dormstel': { id: 'n-dormstel', x: 842, y: 152, label: "Dormstel roadside approach" },
+  'n-tech': { id: 'n-tech', x: 358, y: 378, label: "Technology Building roadside approach" },
+  'n-pdmo': { id: 'n-pdmo', x: 354, y: 510, label: "Physical Development Office roadside approach" },
+  'n-rdepo': { id: 'n-rdepo', x: 354, y: 576, label: "Research and Development Office roadside approach" },
+  'n-automotive': { id: 'n-automotive', x: 354, y: 679, label: "Automotive Building roadside approach" },
+  'n-registrar': { id: 'n-registrar', x: 354, y: 837, label: "Registrar roadside approach" },
+  'n-csd': { id: 'n-csd', x: 513, y: 481, label: "CSD north roadside approach" },
+  'n-admin': { id: 'n-admin', x: 649, y: 737, label: "Administration Building east roadside approach" },
+  'n-avr': { id: 'n-avr', x: 649, y: 862, label: "Audio Visual Room roadside approach" },
+  'n-ftl': { id: 'n-ftl', x: 649, y: 275, label: "Food Technology Laboratories roadside approach" },
+  'n-student-services': { id: 'n-student-services', x: 649, y: 555, label: "Student Services roadside approach" },
+  'n-lounge': { id: 'n-lounge', x: 649, y: 648, label: "Lounge roadside approach" },
+  'canteen-junction': { id: 'canteen-junction', x: 744, y: 484, label: "Middle road by the Canteen" },
+  'n-canteen': { id: 'n-canteen', x: 744, y: 471, label: "Canteen south paved approach" },
+  'n-nd': { id: 'n-nd', x: 852, y: 468, label: "Nursing Department south paved approach" },
+  'nursing-junction': { id: 'nursing-junction', x: 852, y: 485, label: "Middle road by Nursing Department" },
+  'n-entrep-stalls': { id: 'n-entrep-stalls', x: 956, y: 538, label: "Entrepreneurship Stalls roadside approach" },
+  'n-sidewalk-shed': { id: 'n-sidewalk-shed', x: 789, y: 1082, label: "Sidewalk Shed roadside approach" },
+  'n-guard-house': { id: 'n-guard-house', x: 784, y: 1217, label: "Guard House paved approach" },
+  'gym-west-upper-road': { id: 'gym-west-upper-road', x: 352, y: 218, label: "West road at Gym upper connector" },
+  'gym-west-lower-road': { id: 'gym-west-lower-road', x: 355, y: 403, label: "West road at Gym lower connector" },
+  'n-gym-nw': { id: 'n-gym-nw', x: 429, y: 218, label: "Gymnasium upper west paved approach" },
+  'n-gym': { id: 'n-gym', x: 430, y: 403, label: "Gymnasium lower west paved approach" },
+  'gym-east-road': { id: 'gym-east-road', x: 649, y: 304, label: "Central road at Gym east connector" },
+  'n-gym-e': { id: 'n-gym-e', x: 615, y: 304, label: "Gymnasium east paved approach" },
+  'gym-south-road': { id: 'gym-south-road', x: 510, y: 480, label: "Middle road at Gym south apron" },
+  'n-gym-south': { id: 'n-gym-south', x: 510, y: 456, label: "Gymnasium south paved approach" },
+  'n-elevated-sidewalk': { id: 'n-elevated-sidewalk', x: 649, y: 706, label: "Central road at illustrated sidewalk crossing" },
+  'n-salceda-west': { id: 'n-salceda-west', x: 750, y: 706, label: "Salceda west paved approach" },
+  'salceda-south-bend': { id: 'salceda-south-bend', x: 787, y: 918, label: "South plaza bend by Salceda" },
+  'salceda-plaza-north': { id: 'salceda-plaza-north', x: 786, y: 849, label: "Paved plaza south of Salceda" },
+  'n-salceda': { id: 'n-salceda', x: 817, y: 840, label: "Salceda south paved approach" },
 };
 
-const rawConnections: Array<[string, string, string]> = [
-  // Main Entrance Avenue (Guard House -> Sidewalk Shed -> South Gate Junction)
-  ['n-guard-house', 'n-sidewalk-shed', 'Walk north under the Sidewalk Shed'],
-  ['n-sidewalk-shed', 'r-south-gate', 'Continue north to the main campus entrance junction'],
-
-  // South Campus Horizontal Road (west to east)
-  ['r-south-west', 'r-south-center', 'Follow the south campus road'],
-  ['r-south-center', 'r-south-gate', 'Follow the south campus road'],
-  ['r-south-gate', 'w-salceda-south', 'Follow the south campus road past the round plaza'],
-  ['w-salceda-south', 'r-south-east', 'Continue to the southeast campus corner'],
-
-  // West Vertical Campus Road (south to north)
-  ['r-south-west', 'w-registrar', 'Walk along the west campus road'],
-  ['w-registrar', 'w-csd-west', 'Walk along the west campus road'],
-  ['w-csd-west', 'w-auto', 'Pass the Automotive Building frontage'],
-  ['w-auto', 'w-rdepo', 'Pass the R&D Extension Production Office'],
-  ['w-rdepo', 'w-pdmo', 'Pass the Physical Development Mgmt. Office'],
-  ['w-pdmo', 'r-mid-west', 'Reach the mid-west campus junction'],
-  ['r-mid-west', 'w-gym-sw', 'Continue north along the west campus road'],
-  ['w-gym-sw', 'w-tech', 'Pass the Technology Building frontage'],
-  ['w-tech', 'w-gym-nw', 'Continue north along the west campus road'],
-  ['w-gym-nw', 'r-north-west', 'Reach the northwest road corner'],
-
-  // Center Vertical Avenue (south to north)
-  ['r-south-center', 'w-avr', 'Walk along the central campus avenue'],
-  ['w-avr', 'w-admin-east', 'Continue along the central avenue beside Admin Bldg'],
-  ['w-admin-east', 'w-csd-admin-east', 'Reach the CSD-Admin central walkway junction'],
-  ['w-csd-admin-east', 'w-lounge-mid', 'Continue along the central avenue'],
-  ['w-lounge-mid', 'w-student-services', 'Pass Center for Student Services frontage'],
-  ['w-student-services', 'r-mid-center', 'Reach the central campus crossroads'],
-  ['r-mid-center', 'w-canteen', 'Continue north past the Canteen frontage'],
-  ['w-canteen', 'w-gym-east', 'Continue north beside the Gymnasium'],
-  ['w-gym-east', 'w-ftl', 'Continue past Food Technology Laboratories'],
-  ['w-ftl', 'w-lounge-top', 'Continue north along the central avenue'],
-  ['w-lounge-top', 'r-north-center', 'Reach the north-central road junction'],
-
-  // East Vertical Campus Road (south to north)
-  ['r-south-east', 'w-salceda-east', 'Walk along the east campus road'],
-  ['w-salceda-east', 'w-entrep-stalls', 'Pass the Entrep Stalls along the east road'],
-  ['w-entrep-stalls', 'r-mid-east', 'Reach the mid-east road junction'],
-  ['r-mid-east', 'w-nd-east', 'Walk along the east road beside Nursing Dept'],
-  ['w-nd-east', 'r-north-east', 'Reach the northeast road corner'],
-
-  // Middle Campus Horizontal Road (west to east)
-  ['r-mid-west', 'r-mid-center', 'Walk along the middle campus road'],
-  ['r-mid-center', 'w-nd-south', 'Walk east along the middle campus road'],
-  ['w-nd-south', 'r-mid-east', 'Continue east to the mid-east road junction'],
-
-  // North Campus Horizontal Road (west to east)
-  ['r-north-west', 'r-north-center', 'Walk along the north campus road'],
-  ['r-north-center', 'w-dormstel', 'Walk east along the north road beside Dormstel'],
-  ['w-dormstel', 'r-north-east', 'Continue to the northeast road corner'],
-
-  // Verified Interior Campus Walkways
-  ['w-csd-west', 'w-csd-admin-mid', 'Walk along the paved walkway between CSD and Admin Bldg'],
-  ['w-csd-admin-mid', 'w-csd-admin-east', 'Walk along the paved walkway between CSD and Admin Bldg'],
-  ['w-csd-admin-mid', 'n-csd', 'Enter the Computer Studies Department (CSD) courtyard'],
-  ['w-csd-admin-mid', 'n-admin', 'Approach the Administration Building entrance'],
-
-  // Gymnasium verified walkways (West NW, West SW, East)
-  ['w-gym-nw', 'n-gym-nw', 'Take the northwest paved walkway to the Gymnasium'],
-  ['w-gym-sw', 'n-gym', 'Take the southwest paved walkway to the Gymnasium'],
-  ['w-gym-east', 'n-gym-e', 'Take the east paved walkway to the Gymnasium'],
-  // Perimeter sidewalk around Gymnasium connecting its three entrances without crossing interior
-  ['n-gym-nw', 'n-gym', 'Walk along the Gymnasium west perimeter path'],
-  ['n-gym-e', 'n-gym', 'Walk along the Gymnasium south-east perimeter path'],
-
-  // Short perpendicular building/facility entrance spurs from adjacent road/walkway
-  ['r-north-west', 'n-entrep-bldg', 'Step onto Entrepreneurship Bldg entrance'],
-  ['w-tech', 'n-tech', 'Step onto Technology Bldg entrance'],
-  ['w-pdmo', 'n-pdmo', 'Step onto Physical Development Mgmt. Office'],
-  ['w-rdepo', 'n-rdepo', 'Step onto R&D Extension Production Office'],
-  ['w-auto', 'n-automotive', 'Step onto Automotive Building entrance'],
-  ['w-registrar', 'n-registrar', 'Step onto Registrar entrance'],
-  ['w-dormstel', 'n-dormstel', 'Step onto Dormstel entrance'],
-  ['w-ftl', 'n-ftl', 'Walk across the short path to Food Technology Labs'],
-  ['w-canteen', 'n-canteen', 'Walk across the short path to the Canteen'],
-  ['w-nd-south', 'n-nd', 'Approach Nursing Department (ND) south entrance'],
-  ['w-student-services', 'n-student-services', 'Walk onto Center for Student Services path'],
-  ['w-lounge-mid', 'n-lounge', 'Walk onto the campus Lounge pavilion path'],
-  ['w-csd-admin-east', 'n-elevated-sidewalk', 'Step onto the Elevated Sidewalk'],
-  ['w-avr', 'n-avr', 'Walk onto Audio Visual Room (AVR) path'],
-  ['w-salceda-south', 'n-salceda', 'Enter Salceda Building from the south plaza'],
-  ['w-entrep-stalls', 'n-entrep-stalls', 'Step over to Entrep Stalls'],
+// Each run traces visible gray pavement on the original 1254 ? 1254 image.
+// Entrance endpoints stop at the paved approach rather than inside a building.
+const roadRuns = [
+  ['r-north-west', 'r-north-center', 'n-dormstel', 'r-north-east-bend', 'r-north-east'],
+  ['r-north-west', 'gym-west-upper-road', 'n-tech', 'gym-west-lower-road', 'r-mid-west', 'n-pdmo', 'n-rdepo', 'n-automotive', 'n-registrar', 'r-south-west'],
+  ['r-north-center', 'n-ftl', 'gym-east-road', 'r-mid-center', 'n-student-services', 'n-lounge', 'n-elevated-sidewalk', 'n-admin', 'n-avr', 'r-south-center'],
+  ['r-north-east', 'r-mid-east', 'n-entrep-stalls', 'r-south-east'],
+  ['r-mid-west', 'gym-south-road', 'n-csd', 'r-mid-center', 'canteen-junction', 'nursing-junction', 'r-mid-east'],
+  ['r-south-west', 'r-south-center', 'r-south-gate', 'r-south-east'],
+  ['r-south-gate', 'n-sidewalk-shed', 'n-guard-house'],
 ];
+const accessRuns = [
+  ['r-north-west', 'n-entrep-bldg'],
+  ['canteen-junction', 'n-canteen'],
+  ['nursing-junction', 'n-nd'],
+  ['gym-west-upper-road', 'n-gym-nw', 'n-gym', 'gym-west-lower-road'],
+  ['gym-east-road', 'n-gym-e'],
+  ['gym-south-road', 'n-gym-south'],
+  ['n-elevated-sidewalk', 'n-salceda-west'],
+  ['r-south-gate', 'salceda-south-bend', 'salceda-plaza-north', 'n-salceda'],
+];
+
+export const WALKING_SEGMENTS = [...roadRuns, ...accessRuns].flatMap((run) =>
+  run.slice(1).map((to, index) => ({ from: run[index], to })),
+);
+
+const alternativeApproaches: Readonly<Record<string, readonly string[]>> = {
+  'n-gym': ['n-gym-nw', 'n-gym-e', 'n-gym-south'],
+  'n-salceda': ['n-salceda-west'],
+};
+
+export function approachNodes(primaryNodeId: string): readonly string[] {
+  return [primaryNodeId, ...(alternativeApproaches[primaryNodeId] ?? [])];
+}
+
+export function findShortestCampusRoute(startNodeId: string, endNodeId: string): WalkingRouteResult | null {
+  let best: WalkingRouteResult | null = null;
+  for (const start of approachNodes(startNodeId)) {
+    for (const end of approachNodes(endNodeId)) {
+      const candidate = findShortestWalkingRoute(start, end);
+      if (candidate && (!best || candidate.totalPixels < best.totalPixels)) best = candidate;
+    }
+  }
+  return best;
+}
 
 export const WALKING_ADJ: Record<string, GraphEdge[]> = {};
 for (const nodeId of Object.keys(WALKING_NODES)) {
   WALKING_ADJ[nodeId] = [];
 }
 
-for (const [a, b, desc] of rawConnections) {
-  const na = WALKING_NODES[a];
-  const nb = WALKING_NODES[b];
-  if (!na || !nb) continue;
-  const dist = Math.hypot(nb.x - na.x, nb.y - na.y);
-  WALKING_ADJ[a].push({ to: b, weight: dist, instruction: desc });
-  WALKING_ADJ[b].push({ to: a, weight: dist, instruction: `Head toward ${na.label}` });
+for (const { from, to } of WALKING_SEGMENTS) {
+  const a = WALKING_NODES[from];
+  const b = WALKING_NODES[to];
+  const weight = Math.hypot(b.x - a.x, b.y - a.y);
+  WALKING_ADJ[from].push({ to, weight, instruction: `Head toward ${b.label}` });
+  WALKING_ADJ[to].push({ to: from, weight, instruction: `Head toward ${a.label}` });
 }
 
 export interface WalkingRouteResult {
   nodeIds: string[];
   points: Array<{ x: number; y: number }>;
   totalPixels: number;
-  estimatedMeters: number;
-  estimatedMinutes: number;
+
   steps: string[];
 }
 
 /**
- * Computes the shortest valid walking path using A* over the verified pedestrian graph.
+ * Computes the shortest valid walking path using A* over the illustrated pedestrian graph.
  */
 export function findShortestWalkingRoute(
   startNodeId: string,
@@ -212,9 +146,8 @@ export function findShortestWalkingRoute(
       nodeIds: [startNodeId],
       points: [{ x: startNode.x, y: startNode.y }],
       totalPixels: 0,
-      estimatedMeters: 0,
-      estimatedMinutes: 0,
-      steps: [`YOU ARE HERE: You are already at ${startNode.label}.`],
+
+      steps: [`Start and destination share ${startNode.label}.`],
     };
   }
 
@@ -275,25 +208,22 @@ export function findShortestWalkingRoute(
     y: WALKING_NODES[id].y,
   }));
 
-  const totalPixels = Math.round(gScore[endNodeId]);
-  const estimatedMeters = Math.max(10, Math.round(totalPixels * 0.32));
-  const estimatedMinutes = Math.max(1, Math.round(estimatedMeters / 75));
+  const totalPixels = gScore[endNodeId];
 
   const steps: string[] = [];
-  steps.push(`YOU ARE HERE: Start at ${startNode.label}.`);
+  steps.push(`Start at the illustrated approach: ${startNode.label}.`);
   for (let i = 0; i < nodeIds.length - 1; i++) {
     const from = WALKING_NODES[nodeIds[i]];
     const to = WALKING_NODES[nodeIds[i + 1]];
     const dx = to.x - from.x;
     const dy = to.y - from.y;
-    const segMeters = Math.max(6, Math.round(Math.hypot(dx, dy) * 0.32));
     let dir = 'Proceed';
     if (Math.abs(dy) >= Math.abs(dx)) {
       dir = dy < 0 ? 'Walk north' : 'Walk south';
     } else {
       dir = dx > 0 ? 'Walk east' : 'Walk west';
     }
-    steps.push(`${dir} (~${segMeters} m) along verified path toward ${to.label}.`);
+    steps.push(`${dir} toward ${to.label}.`);
   }
   steps.push(`Arrive at ${goalNode.label}.`);
 
@@ -301,8 +231,6 @@ export function findShortestWalkingRoute(
     nodeIds,
     points,
     totalPixels,
-    estimatedMeters,
-    estimatedMinutes,
     steps,
   };
 }

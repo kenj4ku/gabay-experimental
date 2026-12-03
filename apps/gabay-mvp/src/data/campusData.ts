@@ -1,4 +1,4 @@
-import { CampusBuildingOrFacility, FloorRoomSpace } from '../types/gabay';
+import type { CampusBuildingOrFacility, FloorRoomSpace } from '../types/gabay';
 
 export const CAMPUS_MAP_IMAGE = '/assets/aistudio/image_1e341961.png';
 export const CAMPUS_MAP_SIZE = 1254;
@@ -203,7 +203,7 @@ export const INITIAL_CAMPUS_ENTRIES: CampusBuildingOrFacility[] = [
   {
     id: 'salceda-building',
     fullName: 'SALCEDA BUILDING',
-    mapLabel: 'SALCEDA BLDGG',
+    mapLabel: 'SALCEDA BLDG',
     kind: 'building',
     category: 'Multi-Disciplinary Academic Building',
     description:
