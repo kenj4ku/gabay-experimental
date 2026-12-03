@@ -101,7 +101,7 @@ export const RoomDirectoryModule: React.FC = () => {
     faculty.find((f) => f.id === facultyId)?.name ?? 'Assigned Faculty';
 
   const floorViewBox =
-    selectedCsdFloor === 'second-floor' ? '35 28 1210 605' : '35 665 1210 605';
+    selectedCsdFloor === 'second-floor' ? '460 18 730 585' : '460 650 730 585';
 
   const handleFloorSwitch = (floor: FloorPlanId) => {
     setSelectedCsdFloor(floor);
@@ -232,7 +232,7 @@ export const RoomDirectoryModule: React.FC = () => {
 
             <InteractiveSvgViewport
               viewBox={floorViewBox}
-              aspectRatioClass="aspect-[2/1]"
+              aspectRatioClass="aspect-[5/4]"
               minZoom={1}
               maxZoom={3.5}
               toolbarExtra={
@@ -361,11 +361,6 @@ export const RoomDirectoryModule: React.FC = () => {
                       }`}
                     >
                       {room.label}
-                      {room.id === 'csd-2f-cl3-north'
-                        ? ' (North)'
-                        : room.id === 'csd-2f-cl3-center'
-                          ? ' (Central)'
-                          : ''}
                       <span
                         className={`ml-1.5 text-[10px] ${
                           active
@@ -416,16 +411,6 @@ export const RoomDirectoryModule: React.FC = () => {
                       overdue={selectedRoomSummary.isConfirmationOverdue}
                     />
                   </div>
-                  {(selectedRoom.id === 'csd-2f-cl3-north' ||
-                    selectedRoom.id === 'csd-2f-cl3-center') && (
-                    <p className="text-[11px] text-orange-700 font-semibold mt-1">
-                      Internal ID: {selectedRoom.id} (
-                      {selectedRoom.id === 'csd-2f-cl3-north'
-                        ? 'North Wing'
-                        : 'Central Wing'}
-                      )
-                    </p>
-                  )}
                   <p className="text-xs text-slate-600 mt-1.5">
                     {selectedRoom.description}
                     {selectedRoom.capacity ? ` · Capacity: ${selectedRoom.capacity} seats` : ''}
@@ -603,12 +588,6 @@ export const RoomDirectoryModule: React.FC = () => {
                   <tr key={room.id} className="hover:bg-slate-50 transition-colors">
                     <td className="py-2.5 px-4 font-bold text-slate-900">
                       {room.label}
-                      {(room.id === 'csd-2f-cl3-north' ||
-                        room.id === 'csd-2f-cl3-center') && (
-                        <span className="ml-1.5 text-[11px] font-normal text-slate-500">
-                          ({room.id === 'csd-2f-cl3-north' ? 'North Wing' : 'Central Wing'})
-                        </span>
-                      )}
                     </td>
                     <td className="py-2.5 px-4 text-slate-600">{room.floorLabel}</td>
                     <td className="py-2.5 px-4">

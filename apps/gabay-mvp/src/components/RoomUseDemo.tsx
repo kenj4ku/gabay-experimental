@@ -107,7 +107,7 @@ export function RoomUseDemo() {
   return (
     <section aria-label="Demo room-use workflow" className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
       <h2 className="text-sm font-bold text-slate-900">Demo room-use workflow</h2>
-      <p className="text-xs text-slate-600">{manilaTime.dateISO} · {manilaTime.time24} Asia/Manila. The timetable and scan evidence are evaluated separately.</p>
+      <p className="text-xs text-slate-600">{manilaTime.isDemoOverride ? "Simulated schedule time (synthetic date)" : "Live schedule time"}: {manilaTime.dateISO} · {manilaTime.time24} Asia/Manila. The timetable and scan evidence are evaluated separately.</p>
       <label className="block text-xs font-semibold">Scheduled slot
         <select className={field} value={schedule.id} onChange={(event) => { setSelectedId(event.target.value); setNotice(''); }}>
           {options.map((option) => <option key={option.id} value={option.id}>

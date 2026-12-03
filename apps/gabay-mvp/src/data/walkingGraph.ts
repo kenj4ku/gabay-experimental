@@ -37,7 +37,12 @@ export const WALKING_NODES: Record<string, GraphNode> = {
   'n-registrar': { id: 'n-registrar', x: 354, y: 837, label: "Registrar roadside approach" },
   'n-csd': { id: 'n-csd', x: 513, y: 481, label: "CSD north roadside approach" },
   'n-admin': { id: 'n-admin', x: 649, y: 737, label: "Administration Building east roadside approach" },
-  'n-avr': { id: 'n-avr', x: 649, y: 862, label: "Audio Visual Room roadside approach" },
+  'n-avr': { id: 'n-avr', x: 712, y: 864, label: "AVR east curved-walkway approach (illustrative)" },
+  'avr-curved-west': { id: 'avr-curved-west', x: 716, y: 872, label: "Curved east-side footpath beside AVR" },
+  'avr-curved-center': { id: 'avr-curved-center', x: 727, y: 884, label: "Curved path center junction beside AVR" },
+  'avr-curved-middle': { id: 'avr-curved-middle', x: 751, y: 899, label: "Curved footpath toward AVR" },
+  'avr-curved-east': { id: 'avr-curved-east', x: 775, y: 909, label: "Curved path connection to south plaza" },
+  'avr-south-road': { id: 'avr-south-road', x: 782, y: 932, label: "South paved road at AVR path entrance" },
   'n-ftl': { id: 'n-ftl', x: 649, y: 275, label: "Food Technology Laboratories roadside approach" },
   'n-student-services': { id: 'n-student-services', x: 649, y: 555, label: "Student Services roadside approach" },
   'n-lounge': { id: 'n-lounge', x: 649, y: 648, label: "Lounge roadside approach" },
@@ -58,6 +63,8 @@ export const WALKING_NODES: Record<string, GraphNode> = {
   'n-gym-south': { id: 'n-gym-south', x: 510, y: 456, label: "Gymnasium south paved approach" },
   'n-elevated-sidewalk': { id: 'n-elevated-sidewalk', x: 649, y: 706, label: "Central road at illustrated sidewalk crossing" },
   'n-salceda-west': { id: 'n-salceda-west', x: 750, y: 706, label: "Salceda west paved approach" },
+  'n-salceda-u-west': { id: 'n-salceda-u-west', x: 778, y: 484, label: "Salceda U west arm north roadside approach (entrance to confirm)" },
+  'n-salceda-u-east': { id: 'n-salceda-u-east', x: 904, y: 484, label: "Salceda U east arm north roadside approach (entrance to confirm)" },
   'salceda-south-bend': { id: 'salceda-south-bend', x: 787, y: 918, label: "South plaza bend by Salceda" },
   'salceda-plaza-north': { id: 'salceda-plaza-north', x: 786, y: 849, label: "Paved plaza south of Salceda" },
   'n-salceda': { id: 'n-salceda', x: 817, y: 840, label: "Salceda south paved approach" },
@@ -68,11 +75,13 @@ export const WALKING_NODES: Record<string, GraphNode> = {
 const roadRuns = [
   ['r-north-west', 'r-north-center', 'n-dormstel', 'r-north-east-bend', 'r-north-east'],
   ['r-north-west', 'gym-west-upper-road', 'n-tech', 'gym-west-lower-road', 'r-mid-west', 'n-pdmo', 'n-rdepo', 'n-automotive', 'n-registrar', 'r-south-west'],
-  ['r-north-center', 'n-ftl', 'gym-east-road', 'r-mid-center', 'n-student-services', 'n-lounge', 'n-elevated-sidewalk', 'n-admin', 'n-avr', 'r-south-center'],
+  ['r-north-center', 'n-ftl', 'gym-east-road', 'r-mid-center', 'n-student-services', 'n-lounge', 'n-elevated-sidewalk', 'n-admin', 'r-south-center'],
   ['r-north-east', 'r-mid-east', 'n-entrep-stalls', 'r-south-east'],
-  ['r-mid-west', 'gym-south-road', 'n-csd', 'r-mid-center', 'canteen-junction', 'nursing-junction', 'r-mid-east'],
+  ['r-mid-west', 'gym-south-road', 'n-csd', 'r-mid-center', 'canteen-junction', 'n-salceda-u-west', 'nursing-junction', 'n-salceda-u-east', 'r-mid-east'],
   ['r-south-west', 'r-south-center', 'r-south-gate', 'r-south-east'],
   ['r-south-gate', 'n-sidewalk-shed', 'n-guard-house'],
+  // User-reported AVR access: curved gray paths on east side, not the west roadside.
+  ['r-south-gate', 'avr-south-road', 'avr-curved-east', 'avr-curved-middle', 'avr-curved-center', 'avr-curved-west', 'n-avr'],
 ];
 const accessRuns = [
   ['r-north-west', 'n-entrep-bldg'],
@@ -91,7 +100,7 @@ export const WALKING_SEGMENTS = [...roadRuns, ...accessRuns].flatMap((run) =>
 
 const alternativeApproaches: Readonly<Record<string, readonly string[]>> = {
   'n-gym': ['n-gym-nw', 'n-gym-e', 'n-gym-south'],
-  'n-salceda': ['n-salceda-west'],
+  'n-salceda': ['n-salceda-west', 'n-salceda-u-west', 'n-salceda-u-east'],
 };
 
 export function approachNodes(primaryNodeId: string): readonly string[] {

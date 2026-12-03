@@ -143,7 +143,7 @@ export const INITIAL_CAMPUS_ENTRIES: CampusBuildingOrFacility[] = [
     kind: 'building',
     category: 'Academic Department & Computer Laboratories',
     description:
-      'Two-story academic building housing lecture classrooms (ECB 11-19, ECB 201-205) and computer laboratories (CL 2-CL 5), alongside department faculty offices.',
+      'Two-story academic building housing lecture classrooms (ECB 11-19, ECB 201-205) and computer laboratories (CL 1-CL 5), alongside department faculty offices.',
     floors: 2,
     hasIndoorFloorPlan: true,
     shapes: [
@@ -522,7 +522,7 @@ export const CSD_FLOOR_SPACES: FloorRoomSpace[] = [
   },
   {
     id: 'csd-2f-cl3-north',
-    label: 'CL 3',
+    label: 'CL 1',
     buildingId: 'computer-studies-department',
     floor: 'second-floor',
     floorLabel: 'Second Floor',
@@ -530,7 +530,7 @@ export const CSD_FLOOR_SPACES: FloorRoomSpace[] = [
     interactive: true,
     isClassroom: true,
     capacity: 40,
-    description: 'Computer Laboratory 3 (North Wing, adjacent to CS Faculty Office).',
+    description: 'Computer Laboratory 1 (North Wing, adjacent to CS Faculty Office).',
     rect: { x: 928, y: 97, width: 87, height: 99 },
   },
   {

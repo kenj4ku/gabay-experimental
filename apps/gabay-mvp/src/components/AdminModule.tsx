@@ -365,7 +365,7 @@ export const AdminModule: React.FC = () => {
             type="button"
             onClick={() => {
               resetDemoData();
-              notify('Reset all demo data to initial sample records.');
+              notify('Reset demo data and restored the initial simulated schedule time.');
             }}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors self-start"
           >
@@ -380,13 +380,13 @@ export const AdminModule: React.FC = () => {
             <Clock className="w-4 h-4 text-orange-600 shrink-0" />
             <div>
               <span className="font-bold text-slate-800">
-                Asia/Manila Time Simulator:
+                Schedule evaluation (Asia/Manila):
               </span>{' '}
               <span className="font-bold text-blue-700 tabular-nums">
                 {manilaTime.time12}
               </span>{' '}
               <span className="text-slate-500">
-                ({manilaTime.isDemoOverride ? 'Simulated Demo Clock' : 'Live System Manila Clock'})
+                ({manilaTime.isDemoOverride ? 'Simulated, synthetic date ' + manilaTime.dateISO : 'Live Manila time'})
               </span>
             </div>
           </div>
@@ -429,7 +429,7 @@ export const AdminModule: React.FC = () => {
               type="button"
               onClick={() => {
                 setDemoTimeOverride(null);
-                notify('Restored live Asia/Manila clock.');
+                notify('Schedule evaluation now uses live Asia/Manila time.');
               }}
               className={`px-2.5 py-1.5 rounded-md text-[11px] font-semibold border transition-colors ${
                 demoTimeOverride === null

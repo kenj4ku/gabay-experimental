@@ -67,6 +67,7 @@ const GabayShell: React.FC = () => {
     canAccessModule,
     currentUser,
     logout,
+    liveManilaTime,
     manilaTime,
   } = useGabay();
 
@@ -276,12 +277,11 @@ const GabayShell: React.FC = () => {
             </div>
           </div>
 
-          <div className="hidden md:flex items-center gap-2 text-xs text-slate-500 whitespace-nowrap shrink-0">
-            <span className="tabular-nums text-slate-700 font-semibold">
-              {manilaTime.time12}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>Asia/Manila</span>
+          <div className="flex shrink-0 flex-col items-center whitespace-nowrap text-[10px] text-slate-600 sm:text-xs">
+            <span>Live Asia/Manila</span>
+            <time dateTime={liveManilaTime.dateISO + 'T' + liveManilaTime.timeWithSeconds + '+08:00'} className="tabular-nums font-semibold text-slate-800">
+              {liveManilaTime.time12}
+            </time>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -303,6 +303,13 @@ const GabayShell: React.FC = () => {
 
         {/* Active Module Viewport */}
         <p className="px-4 py-2 text-xs bg-amber-50 text-amber-950 border-b border-amber-200">Synthetic prototype ? browser-local roles and session-only simulated faculty evidence. Current physical presence and room occupancy are unknown.</p>
+        <p className="border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-700">
+          <strong>{manilaTime.isDemoOverride ? 'Simulated schedule time' : 'Live schedule time'}</strong>
+          {manilaTime.isDemoOverride && (
+            <> (synthetic date {manilaTime.dateISO}) | {manilaTime.time12} Asia/Manila</>
+          )}
+          {'. Used for classroom statuses and room-use decisions.'}
+        </p>
         <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-4">
           {accessDeniedNotice && (
             <div className="p-3.5 rounded-xl bg-orange-50 border border-orange-300 text-xs text-orange-950 flex items-center justify-between gap-3">

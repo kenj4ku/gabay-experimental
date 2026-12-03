@@ -10,6 +10,8 @@ const formatter = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
 });
 
+const dateFormatter = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'full' });
+
 export function getManilaTimeSnapshot(override: string | null, now = new Date()) {
   const parts = Object.fromEntries(formatter.formatToParts(now).map(({ type, value }) => [type, value]));
   const isDemoOverride = override !== null && Number.isFinite(timeToMinutes(override));
@@ -18,8 +20,7 @@ export function getManilaTimeSnapshot(override: string | null, now = new Date())
   const timeWithSeconds = time24 + ':' + (isDemoOverride ? '00' : parts.second);
   return {
     dateISO, time24, timeWithSeconds, time12: format24To12(timeWithSeconds), isDemoOverride,
-    dateReadable: new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'full' })
-      .format(new Date(dateISO + 'T12:00:00+08:00')),
+    dateReadable: dateFormatter.format(new Date(dateISO + 'T12:00:00+08:00')),
     minutesFromMidnight: timeToMinutes(time24),
   };
 }

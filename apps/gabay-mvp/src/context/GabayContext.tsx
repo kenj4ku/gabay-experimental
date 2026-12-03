@@ -97,6 +97,7 @@ interface GabayContextValue {
 
   // Time
   manilaTime: ManilaTimeSnapshot;
+  liveManilaTime: ManilaTimeSnapshot;
   lastUpdatedLabel: string;
   demoTimeOverride: string | null;
   setDemoTimeOverride: (hhmm: string | null) => void;
@@ -227,13 +228,13 @@ export const GabayProvider: React.FC<{ children: React.ReactNode }> = ({
   const [directionsEndId, setDirectionsEndId] = useState<string>(
     'computer-studies-department'
   );
-  const [tick, setTick] = useState<number>(0);
+  const [now, setNow] = useState(() => new Date());
   const [lastUpdatedLabel, setLastUpdatedLabel] = useState<string>(
     () => getManilaTimeSnapshot(null).time12
   );
 
   useEffect(() => {
-    const id = window.setInterval(() => setTick((t) => t + 1), 1000);
+    const id = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(id);
   }, []);
 
@@ -246,11 +247,12 @@ export const GabayProvider: React.FC<{ children: React.ReactNode }> = ({
     setLastUpdatedLabel(getManilaTimeSnapshot(state.demoTimeOverride).time12);
   }, [state]);
 
-  const manilaTime = useMemo(
-    () => getManilaTimeSnapshot(state.demoTimeOverride),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.demoTimeOverride, tick]
+  const liveManilaTime = useMemo(() => getManilaTimeSnapshot(null, now), [now]);
+  const simulatedManilaTime = useMemo(
+    () => state.demoTimeOverride === null ? null : getManilaTimeSnapshot(state.demoTimeOverride),
+    [state.demoTimeOverride]
   );
+  const manilaTime = simulatedManilaTime?.isDemoOverride ? simulatedManilaTime : liveManilaTime;
 
   const schedules = useMemo(() => applyRoomDecisions(state.schedules, roomUse, manilaTime),
     [state.schedules, roomUse, manilaTime]);
@@ -1147,6 +1149,7 @@ export const GabayProvider: React.FC<{ children: React.ReactNode }> = ({
         getLatestFacultyEvent,
         qrScanLogs: state.qrScanLogs,
         manilaTime,
+        liveManilaTime,
         lastUpdatedLabel,
         demoTimeOverride: state.demoTimeOverride,
         setDemoTimeOverride,
