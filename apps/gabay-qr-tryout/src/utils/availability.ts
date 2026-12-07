@@ -320,7 +320,9 @@ export function evaluateRoomAvailability(
         statusReason:
           nextActive.confirmation === 'accepted'
             ? `Confirmed upcoming class (${format24To12(nextActive.startTime)}) - awaiting start time.`
-            : `Upcoming class (${format24To12(nextActive.startTime)}) awaiting professor confirmation.`,
+            : nextActive.confirmation === 'declined'
+              ? `Upcoming assignment (${format24To12(nextActive.startTime)}) reserved pending administrator cancellation. Professor response: declined.`
+              : `Upcoming class (${format24To12(nextActive.startTime)}) awaiting professor confirmation.`,
         isConfirmationOverdue: false,
         activeSchedule: null,
         nextSchedule: nextActive,
