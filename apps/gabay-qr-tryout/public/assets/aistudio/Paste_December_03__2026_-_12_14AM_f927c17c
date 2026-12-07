@@ -1,0 +1,874 @@
+# GABAY: Campus Navigation, Room Availability, and Faculty Presence Monitoring System
+
+## PROJECT INSTRUCTION
+
+Build a complete, interactive, responsive web application named **GABAY**.
+
+GABAY is a campus navigation, room availability, and faculty presence monitoring system designed for Bicol University Polangui Campus.
+
+This is an academic project demonstration. Use fictional sample records where actual institutional information is unavailable. Do not present sample information as official campus data.
+
+Build the actual working application, not just a static UI mockup. All navigation, buttons, map interactions, filters, status updates, forms, and dashboard functions should work using realistic demo data.
+
+Start by examining the uploaded reference images and understanding their intended purposes before implementing the application.
+
+---
+
+# I. REFERENCE IMAGES AND HOW TO USE THEM
+
+Three types of reference images will be provided.
+
+### 1. Colorful campus guide
+
+Purpose: Reference for building identification, building names, and map labels only.
+
+Use it to identify the buildings and facilities and their corresponding names. Do not use it as the main application map background.
+
+### 2. Actual 3D campus map
+
+Purpose: Main campus map background.
+
+This is the actual map image that must appear in the Campus Map module.
+
+STRICT REQUIREMENTS:
+- Use the uploaded 3D map image directly.
+- Do not redraw, regenerate, recreate, or replace the map.
+- Preserve its original layout, orientation, building footprints, roads, green spaces, and relative positions.
+- Do not move, resize independently, or rearrange individual buildings.
+- Preserve the original image proportions.
+- Add interactive overlays on top of the image instead of changing the image itself.
+- Make the map responsive and support zooming and panning.
+- Ensure overlays remain aligned with their corresponding buildings and facilities when zooming, panning, or resizing the screen.
+
+Use SVG polygons or accurately positioned interactive areas for buildings and facilities.
+
+### 3. CSD floor plans
+
+Purpose: Indoor room directory and floor navigation.
+
+Use the uploaded first-floor and second-floor images directly.
+
+STRICT REQUIREMENTS:
+- Do not redraw or recreate the floor plans.
+- Preserve the original room positions, room shapes, labels, corridors, staircases, and boundaries.
+- Add clickable overlays only to the appropriate labeled rooms and offices.
+- Keep overlays aligned with the original floor plan when zooming or resizing.
+
+---
+
+# II. DESIGN AND USER INTERFACE
+
+Create a modern, clean, professional, and student-friendly university web application.
+
+### Visual direction
+- Light interface.
+- White or very light background.
+- Blue, pink, and purple accent colors.
+- Clean typography.
+- Rounded cards and panels.
+- Subtle shadows and borders.
+- Consistent icons.
+- Clear spacing and visual hierarchy.
+- Responsive layout for mobile phones, tablets, and laptops.
+
+Avoid:
+- Dark navy-heavy layouts.
+- Excessive gradients.
+- Overly decorative elements.
+- Cluttered dashboards.
+- Excessive animations.
+- Unnecessary visual effects.
+
+### Branding
+- Application name: GABAY.
+- Use a simple campus-navigation-inspired logo or placeholder logo.
+- Display the application name clearly in the navigation area.
+- Maintain consistent branding throughout the application.
+
+### Main navigation
+
+Create a sidebar navigation on desktop and a suitable mobile navigation layout.
+
+Include these modules:
+
+1. Dashboard
+2. Campus Map
+3. Building and Facility Directory
+4. Room Directory
+5. Room Schedules
+6. Faculty Directory
+7. Faculty Consultation Hours
+8. Faculty Campus Presence
+9. Walking Directions
+10. Admin Management
+
+The main Campus Map should remain the central visual feature of the student-facing application.
+
+---
+
+# III. DASHBOARD
+
+Create a student-facing dashboard that provides a quick overview of campus information.
+
+Include:
+- Welcome message.
+- Campus map shortcut.
+- Total registered buildings and facilities.
+- Total listed rooms.
+- Faculty currently recorded as present on campus.
+- Rooms currently marked Occupied.
+- Rooms currently marked Pending.
+- Rooms currently marked Unoccupied.
+- Today's upcoming classes.
+- Quick access to faculty consultation hours.
+- Recent campus presence updates, where appropriate.
+
+All statistics must come from the application's demo data and update when relevant records change.
+
+Clearly identify sample data as DEMO DATA.
+
+---
+
+# IV. CAMPUS MAP
+
+This is one of the most important features of GABAY.
+
+Display the original uploaded 3D campus map as the main map background.
+
+### A. Interactive map
+
+Add accurate clickable overlays for buildings and facilities.
+
+Every overlay must correspond to its correct location on the original map.
+
+When a user clicks a building:
+- Highlight the selected building.
+- Open a building information side panel.
+- Show its full name.
+- Show its building category or purpose, when known.
+- Show available floors, when applicable.
+- Show available room information.
+- Provide a button to open its indoor room directory if available.
+- Provide a button to get walking directions.
+
+When a user clicks a facility:
+- Open a separate facility information panel.
+- Show its full name.
+- Show its purpose or description.
+- Show relevant information, if available.
+
+Buildings and facilities must have different information panel layouts appropriate to their functions.
+
+### B. Campus buildings and facilities
+
+Use the following full names as the directory entries. Use the corresponding map labels in parentheses when displaying labels on the map.
+
+1. AUDIO VISUAL ROOM (AVR)
+2. REGISTRAR (REGISTRAR)
+3. TECHNOLOGY BLDG (TECH BLDG)
+4. ADMINISTRATION BUILDING (ADMIN BLDG)
+5. GYMNASIUM (GYMNASIUM)
+6. FOOD TECHNOLOGY LABORATORIES (FTL)
+7. CANTEEN (CANTEEN)
+8. LOUNGE (LOUNGE)
+9. COMPUTER STUDIES DEPARTMENT (CSD)
+10. DORMSTEL (DORMSTEL)
+11. NURSING DEPARTMENT (ND)
+12. CENTER FOR STUDENT SERVICES (STUDENT SERVICES)
+13. SALCEDA BUILDING (SALCEDA BLDGG)
+14. RESEARCH AND DEVELOPMENT EXTENSION PRODUCTION OFFICE
+15. PHYSICAL DEVELOPMENT MANAGEMENT OFFICE
+16. AUTOMOTIVE BUILDING
+17. ENTREP STALLS
+18. SIDEWALK SHED
+19. GUARD HOUSE
+20. ENTREPRENEURSHIP BLDG
+21. ELEVATED SIDEWALK
+
+Do not invent additional buildings or facilities. Use the colorful campus guide to verify the spelling and corresponding locations.
+
+For long building names, use readable labels or tooltips rather than forcing oversized text onto the map.
+
+### C. Building floor information
+
+The following buildings have two floors:
+
+- Administration Building
+- Computer Studies Department
+- Salceda Building
+- Technology Building
+
+Only the Computer Studies Department (CSD) has an implemented indoor floor plan in this demo.
+
+For the other three buildings, show their available building information and a clear notice:
+
+"Indoor room directory is not yet available for this building."
+
+Do not create fictional floor plans for those buildings.
+
+---
+
+# V. CSD INDOOR ROOM DIRECTORY
+
+The Computer Studies Department is the only building with a functional indoor floor plan in the demo.
+
+Use the original uploaded floor plan images.
+
+### A. Floor navigation
+
+Provide two floor selection controls:
+
+- FIRST FLOOR
+- SECOND FLOOR
+
+Display only the selected floor plan at a time.
+
+Use a clear floor switcher and indicate which floor is currently displayed.
+
+### B. First-floor rooms and spaces
+
+Use the exact labels below:
+
+- ECB 11
+- ECB 12
+- ECB 13
+- ECB 14
+- ECB 15
+- ECB 16
+- ECB 17
+- ECB 18
+- ECB 19
+- ENGINEERING FACULTY
+- LOBBY
+- CR
+
+Interaction rules:
+- Labeled classrooms and the Engineering Faculty office are clickable.
+- CR is visible but noninteractive.
+- Lobby is visible but noninteractive.
+- Corridors, staircases, circulation areas, and unlabeled spaces are noninteractive.
+
+### C. Second-floor rooms and spaces
+
+Use the exact labels below:
+
+- CL 2
+- CL 3
+- CL 4
+- CL 5
+- ECB 201
+- ECB 202
+- ECB 203
+- ECB 204
+- ECB 205
+- DEPT CHAIR OFFICE
+- COMPUTER STUDIES FACULTY
+- CR
+- BALCONY
+
+Important:
+There are TWO separate CL 3 locations on the second floor.
+
+Give each location a separate internal identifier while displaying the exact same visible label, CL 3.
+
+Interaction rules:
+- Labeled classrooms and offices are clickable.
+- CR is visible but noninteractive.
+- Balcony is visible but noninteractive.
+- Corridors, staircases, circulation areas, and unlabeled spaces are noninteractive.
+
+### D. Room information panel
+
+When a user clicks an interactive room, open a side panel containing:
+
+- Room name.
+- Building name.
+- Floor.
+- Current room status.
+- Current scheduled class, if any.
+- Subject.
+- Assigned block.
+- Assigned professor.
+- Scheduled start and end time.
+- Upcoming schedule for that room, when applicable.
+
+For the current day's schedule, make it easy to understand which class is currently active and which classes are upcoming.
+
+Do not display fictional schedules as official information.
+
+---
+
+# VI. ROOM SCHEDULE AND AVAILABILITY SYSTEM
+
+This module is important to GABAY.
+
+Room availability is based on the default class schedule and the professor's individual confirmation.
+
+Do not claim that the system physically detects people inside a room.
+
+### A. Three main room statuses
+
+Use these three primary statuses:
+
+**1. OCCUPIED**
+
+A class is scheduled, the assigned professor has accepted the class, and the current time is within the scheduled class period.
+
+**2. PENDING**
+
+A class is scheduled for the room, but the professor has not yet accepted or declined the class.
+
+This means the class is awaiting professor confirmation. Do not claim that students are physically waiting unless student presence is independently verified.
+
+**3. UNOCCUPIED**
+
+There is no active confirmed class in the room.
+
+This applies when:
+- No class is scheduled during the current time.
+- The scheduled class has been declined.
+- The scheduled class has been cancelled.
+- The accepted class has already ended.
+
+If a scheduled class remains unanswered after its scheduled start time, retain the pending status but clearly indicate that confirmation is overdue. Do not automatically classify it as occupied.
+
+### B. Status calculation
+
+Use the following logic:
+
+| Schedule condition | Professor response | Time condition | Status |
+|---|---|---|---|
+| No scheduled class | Not applicable | Any time | Unoccupied |
+| Class scheduled | No response | Before or during class | Pending |
+| Class scheduled | Accepted | Before start | Pending |
+| Class scheduled | Accepted | Within class period | Occupied |
+| Class scheduled | Declined | Any time | Unoccupied |
+| Class scheduled | Cancelled | Any time | Unoccupied |
+| Accepted class | Accepted | After end time | Unoccupied |
+
+When there are multiple schedules in one room, calculate the current status using the relevant schedule for the current time.
+
+### C. Professor class confirmation
+
+Each professor must be able to accept or decline each scheduled class individually.
+
+Do not use one general daily confirmation for all classes.
+
+For each scheduled class, show:
+- Subject.
+- Block.
+- Room.
+- Schedule.
+- Confirmation status.
+- Accept button.
+- Decline button.
+
+When the professor accepts:
+- Save the response.
+- Change the class confirmation to Accepted.
+- If the class has not started yet, show the room as Pending.
+- When the scheduled start time arrives, mark the room as Occupied.
+
+When the professor declines:
+- Save the response.
+- Change the confirmation status to Declined.
+- Mark the room Unoccupied for that class schedule.
+
+If the professor has not responded, retain Pending.
+
+The professor should be able to review their upcoming classes and see which ones still need confirmation.
+
+### D. Daily room schedule
+
+The selected schedule view for this demo is DAILY ONLY.
+
+Display:
+- Current date.
+- Daily schedule.
+- Room.
+- Subject.
+- Block.
+- Professor.
+- Start time.
+- End time.
+- Professor confirmation status.
+- Room availability status.
+
+Include filters for:
+- Building.
+- Floor.
+- Room.
+- Professor.
+- Block.
+- Room status.
+
+Do not implement weekly scheduling as a separate user-facing schedule view.
+
+### E. Philippine time
+
+Use Asia/Manila time for all schedule calculations and displays.
+
+Ensure that room statuses update automatically when the scheduled time begins or ends.
+
+Include a visible last-updated indicator.
+
+For demo purposes, provide a way to test different schedule states without waiting for real time to pass. A demo-time control may be included in the admin area.
+
+---
+
+# VII. FACULTY DIRECTORY AND CONSULTATION HOURS
+
+Faculty information is another major part of GABAY.
+
+Create a searchable Faculty Directory.
+
+### A. Faculty profiles
+
+Each faculty profile should contain:
+
+- Faculty name.
+- Department.
+- Position or designation.
+- Profile image or initials placeholder.
+- Teaching schedule.
+- Assigned room or classroom.
+- Consultation hours.
+- Consultation location.
+- Current campus presence status.
+- Last recorded QR check-in or check-out, if available.
+
+Use fictional sample information.
+
+Use the following sample professor:
+
+**Juan Dela Cruz**
+
+Department: Computer Studies Department
+
+Use sample subjects, schedules, and assigned blocks such as:
+- BSCS-3A
+- BSCS-3B
+
+Clearly label all records as demo data.
+
+### B. Faculty search and filters
+
+Allow users to:
+- Search faculty by name.
+- Filter by department.
+- View a faculty member's teaching schedule.
+- View consultation hours.
+- View scheduled classroom assignments.
+- Check their campus presence status.
+
+### C. Consultation hours
+
+Consultation hours must be displayed separately from teaching schedules.
+
+For each professor, show:
+- Day.
+- Start time.
+- End time.
+- Consultation location.
+- Optional notes.
+
+For example:
+
+Juan Dela Cruz
+- Consultation Day: Monday
+- Time: 1:00 PM – 3:00 PM
+- Location: Computer Studies Faculty Office
+
+This is fictional sample data.
+
+Do not assume that a professor is available for consultation simply because they are present on campus.
+
+Clearly distinguish:
+- Teaching schedule: where and when the professor is scheduled to teach.
+- Consultation hours: when and where students may approach the professor.
+- Campus presence: whether the professor has recorded entry into or exit from campus through the QR scanner.
+
+---
+
+# VIII. QR-BASED FACULTY CAMPUS PRESENCE
+
+The QR scanner is located at the campus GUARD HOUSE.
+
+The purpose is to record faculty campus entry and exit.
+
+### A. Faculty QR workflow
+
+1. The professor logs into GABAY.
+2. The professor presents their personal QR code at the guardhouse scanner.
+3. The system identifies the professor.
+4. The system records their campus entry.
+5. Their status changes to PRESENT ON CAMPUS.
+6. When leaving campus, the professor scans again.
+7. The system records their campus exit.
+8. Their status changes to OUTSIDE CAMPUS.
+
+### B. Faculty presence records
+
+Record:
+- Faculty ID.
+- Faculty name.
+- Date.
+- Entry time.
+- Exit time.
+- Current presence status.
+
+Prevent duplicate or invalid check-in/check-out actions.
+
+For example:
+- If a professor is already recorded as present, another scan should not create another entry record.
+- The next valid scan should record their exit.
+- If there is no valid entry, do not allow an exit record to be created.
+
+Provide clear success and error messages after scanning.
+
+### C. QR scanner demonstration
+
+Since this is a demo, implement a working QR scanning interface using the device camera where supported.
+
+Also provide a fallback option to simulate scanning a registered QR code or enter a demo faculty code manually.
+
+Generate unique QR codes for fictional demo faculty accounts.
+
+### D. Important distinction
+
+QR campus presence must remain separate from classroom status.
+
+For example:
+
+Professor Juan Dela Cruz may be:
+- Present on Campus: Yes.
+- Class Confirmation: Accepted.
+- Room Status: Occupied during the scheduled class.
+
+If he accepts a class but has not scanned his QR code, display:
+
+"Class accepted. Campus presence not yet recorded."
+
+Do not automatically mark a professor as present on campus because they accepted a class.
+
+Do not claim that QR scanning verifies their exact classroom location.
+
+---
+
+# IX. WALKING DIRECTIONS
+
+Provide an interactive walking directions feature.
+
+### A. How it works
+
+Users manually select:
+1. Starting point.
+2. Destination.
+
+The starting point should be labeled:
+
+"YOU ARE HERE"
+
+Allow the user to select a building, facility, or mapped campus location as the starting point.
+
+Allow the user to select a destination from the campus directory or map.
+
+### B. Route display
+
+- Display the route on the original campus map.
+- Use a clear highlighted route line.
+- Show the starting point and destination.
+- Provide simple step-by-step walking directions when supported by the mapped paths.
+- Allow users to clear or change their route.
+- Keep the route aligned with the actual campus layout.
+
+Only use pedestrian paths that can be verified from the supplied campus map.
+
+Do not invent shortcuts or walking paths that are not supported by the reference image.
+
+Do not use GPS tracking or claim live location detection.
+
+---
+
+# X. ADMIN MANAGEMENT DASHBOARD
+
+Include a separate admin area with its own navigation and permissions.
+
+The demo should have both:
+- A student-facing interface.
+- An admin management interface.
+
+### A. Admin dashboard
+
+Show:
+- Total buildings and facilities.
+- Total registered rooms.
+- Total faculty.
+- Today's scheduled classes.
+- Current room status summary.
+- Faculty recorded as present on campus.
+- Recent check-in/check-out records.
+
+### B. Building management
+
+Allow authorized admins to:
+- View buildings.
+- Add or edit building information.
+- Manage building descriptions.
+- Manage available floors.
+- View associated rooms.
+
+### C. Room management
+
+Allow authorized admins to:
+- Add rooms.
+- Edit room information.
+- Assign rooms to buildings and floors.
+- Manage room identifiers.
+- View room schedules.
+
+### D. Faculty management
+
+Allow authorized admins to:
+- Add faculty records.
+- Edit faculty profiles.
+- Assign departments.
+- Manage teaching schedules.
+- Manage consultation hours.
+- Generate or view demo QR codes.
+
+### E. Schedule management
+
+Allow authorized admins to:
+- Create schedules.
+- Edit schedules.
+- Assign professors.
+- Assign subjects.
+- Assign blocks.
+- Assign rooms.
+- Set start and end times.
+- View professor confirmation statuses.
+
+### F. Campus presence management
+
+Allow authorized admins to:
+- View faculty check-in records.
+- View faculty check-out records.
+- Review current campus presence.
+- Review attendance history.
+
+### G. Demo authentication
+
+Create separate demo student/user, faculty, and admin roles.
+
+Use a simple demo login system with clearly labeled sample accounts.
+
+Implement basic role-based access:
+- Students and visitors can view campus information.
+- Faculty can manage their own class confirmations and view their own schedules and QR code.
+- Admins can manage records and schedules.
+
+Do not allow ordinary student accounts to modify official-looking records.
+
+---
+
+# XI. SAMPLE DATA
+
+Populate the application with realistic fictional demo records.
+
+Use:
+- Juan Dela Cruz as a sample professor.
+- BSCS-3A and BSCS-3B as sample blocks.
+- Computer Studies Department as the sample department.
+- CSD classrooms from the provided floor plans.
+- Sample subjects and daily schedules.
+- Sample consultation hours.
+- Sample QR check-in and check-out records.
+
+Make the sample records consistent across all modules.
+
+For example, if Juan Dela Cruz is assigned to a class in ECB 11, the same professor, block, subject, room, and schedule must appear consistently in:
+- Faculty Directory.
+- Faculty Teaching Schedule.
+- Room Directory.
+- Daily Room Schedule.
+- Professor Confirmation Panel.
+- Room Availability Status.
+
+Clearly mark sample information as DEMO DATA.
+
+Do not claim that the sample professor, schedules, consultation hours, or QR records are real university records.
+
+---
+
+# XII. TECHNICAL IMPLEMENTATION
+
+Use a modern web application architecture.
+
+Preferred stack:
+- React.
+- TypeScript.
+- Modern CSS or Tailwind CSS.
+- SVG overlays for map and floor plan interactions.
+- Reusable components.
+- Local demo data with persistent browser storage where appropriate.
+
+### A. Data structure
+
+Organize data into logical entities:
+
+- Users
+- Faculty
+- Departments
+- Buildings
+- Floors
+- Rooms
+- Subjects
+- Blocks
+- Class Schedules
+- Class Confirmations
+- Consultation Hours
+- Faculty QR Codes
+- Campus Presence Records
+
+Use consistent identifiers and relationships between records.
+
+### B. Data persistence
+
+For this demonstration:
+- Implement local data persistence so changes remain after refreshing the application.
+- Use realistic initial sample data.
+- Allow admin actions to update the demo records.
+- Keep the application functional without requiring an external database.
+
+Structure the application so that a backend database can be integrated in the future.
+
+Do not expose secrets or API keys in client-side code.
+
+### C. Map and floor plan accuracy
+
+Use the original uploaded images as image assets.
+
+Implement overlays using relative coordinates or another reliable coordinate system.
+
+Ensure:
+- Overlays stay aligned with the original image.
+- Zooming does not break click areas.
+- Resizing does not misplace clickable regions.
+- Selected areas are visibly highlighted.
+- Noninteractive spaces do not accidentally respond to clicks.
+
+### D. Interface behavior
+
+All interactive elements must work.
+
+Avoid:
+- Buttons that do nothing.
+- Fake navigation.
+- Static status indicators that never update.
+- Placeholder forms that cannot be submitted.
+- Inconsistent data between modules.
+- Randomly changing room statuses.
+- Fake QR success messages without a valid demo scan.
+
+Use clear loading, success, empty, and error states.
+
+---
+
+# XIII. QUALITY ASSURANCE AND TESTING
+
+Before considering the application complete, test the following:
+
+### Campus map
+- Original 3D map is displayed correctly.
+- Building and facility overlays align with their locations.
+- Each overlay opens the correct information panel.
+- Map zooming and panning preserve overlay alignment.
+- Walking directions work with manually selected start and destination.
+
+### Indoor navigation
+- CSD first-floor plan displays correctly.
+- CSD second-floor plan displays correctly.
+- Floor switching works.
+- All specified room labels are present.
+- Both CL 3 locations have separate internal identifiers.
+- CR, lobby, balcony, corridors, staircases, and unlabeled spaces are noninteractive as specified.
+
+### Room availability
+- No scheduled class results in Unoccupied.
+- Unconfirmed scheduled class results in Pending.
+- Accepted class before its start time remains Pending.
+- Accepted class during its scheduled period becomes Occupied.
+- Declined class results in Unoccupied.
+- Ended class automatically becomes Unoccupied.
+- Multiple schedules in one room are handled correctly.
+- Daily schedules display accurate information.
+
+### Faculty features
+- Faculty search works.
+- Teaching schedules display correctly.
+- Consultation hours display separately.
+- Individual class acceptance and decline work.
+- Faculty presence updates after valid QR check-in and check-out.
+- Accepting a class does not automatically mark a professor present on campus.
+
+### Admin features
+- Admin can manage buildings, rooms, faculty, schedules, and consultation hours.
+- Updates are reflected in the student-facing interface.
+- Role restrictions work.
+- Demo data persists after refreshing.
+
+### Responsive design
+- Application works on mobile, tablet, and desktop.
+- Map interactions remain usable on smaller screens.
+- Side panels adapt appropriately.
+- Tables and schedules remain readable.
+
+---
+
+# XIV. FINAL DEVELOPMENT PRIORITIES
+
+Implement the application in this order:
+
+**Priority 1: Core visual foundation**
+- Branding.
+- Navigation.
+- Dashboard.
+- Original 3D campus map.
+- Accurate clickable map overlays.
+
+**Priority 2: Indoor navigation**
+- CSD floor plans.
+- Floor switching.
+- Clickable room overlays.
+- Room information panels.
+
+**Priority 3: Room availability**
+- Daily schedules.
+- Professor class confirmation.
+- Automatic room status calculations.
+
+**Priority 4: Faculty features**
+- Faculty directory.
+- Teaching schedules.
+- Consultation hours.
+- QR-based campus presence.
+
+**Priority 5: Navigation and administration**
+- Walking directions.
+- Admin dashboard.
+- Record management.
+- Role-based access.
+
+**Priority 6: Testing and refinement**
+- Verify all interactions.
+- Verify data consistency.
+- Verify time-based room status changes.
+- Verify image and overlay alignment.
+- Verify responsive layouts.
+
+Do not sacrifice the accuracy of the uploaded campus map or floor plans for decorative improvements.
+
+The final result should be a functional, polished, and realistic demonstration of GABAY that clearly shows how students, faculty, and administrators would use the system.
+
+**Most importantly: GABAY must demonstrate three connected but distinct functions: campus navigation, schedule-based room availability through professor confirmation, and QR-based faculty campus presence monitoring.**

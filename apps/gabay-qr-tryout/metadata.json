@@ -1,0 +1,6 @@
+{
+  "name": "GABAY — Bicol University Polangui Campus Navigation & Monitoring",
+  "description": "Academic demonstration of campus navigation, schedule-based room availability, and QR-based faculty presence monitoring for Bicol University Polangui Campus.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
