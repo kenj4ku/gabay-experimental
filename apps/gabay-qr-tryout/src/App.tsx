@@ -53,11 +53,21 @@ const NAV_ITEMS: Array<{
   { id: 'my-qr-profile', label: 'My Profile & QR Pass', icon: QrCode },
   {
     id: 'guardhouse-scanner',
-    label: 'Guardhouse QR Scanner',
+    label: 'Location QR Scanner',
     icon: QrCode,
   },
   { id: 'walking-directions', label: 'Walking Directions', icon: Navigation },
   { id: 'admin', label: 'Admin Management', icon: ShieldCheck },
+];
+
+const NAV_GROUPS: Array<{ label: string; ids: AppModule[] }> = [
+  { label: 'Overview', ids: ['dashboard'] },
+  { label: 'Find places', ids: ['campus-map', 'directory', 'walking-directions'] },
+  { label: 'Rooms & schedules', ids: ['room-directory', 'room-schedules'] },
+  { label: 'Faculty', ids: ['faculty-directory', 'consultation-hours'] },
+  { label: 'My account & QR', ids: ['my-qr-profile'] },
+  { label: 'Location scanner', ids: ['guardhouse-scanner'] },
+  { label: 'Administration', ids: ['admin'] },
 ];
 
 const GabayShell: React.FC = () => {
@@ -68,7 +78,6 @@ const GabayShell: React.FC = () => {
     clearAccessDeniedNotice,
     canAccessModule,
     currentUser,
-    publicBrowsing, showSignIn,
     logout,
     manilaTime,
   } = useGabay();
@@ -87,12 +96,12 @@ const GabayShell: React.FC = () => {
   }, [currentUser, canAccessModule]);
 
   // Require login screen as the entry point
-  if (!currentUser && !publicBrowsing) {
+  if (!currentUser) {
     return <AuthGate />;
   }
 
-  const displayUser = currentUser ?? { role: 'visitor', fullName: 'Campus visitor', status: 'active' };
-  const handleAuthAction = () => { if (currentUser) void logout(); else showSignIn(); };
+  const displayUser = currentUser;
+  const handleAuthAction = () => { void logout(); };
 
   const activeNav =
     visibleNavItems.find((n) => n.id === activeModule) ??
@@ -104,6 +113,22 @@ const GabayShell: React.FC = () => {
     setMobileNavOpen(false);
     requestAnimationFrame(() => contentRef.current?.focus());
   };
+
+  const renderNavigation = () => NAV_GROUPS.map(group => {
+    const items = group.ids.map(id => visibleNavItems.find(item => item.id === id)).filter((item): item is typeof NAV_ITEMS[number] => Boolean(item));
+    if (!items.length) return null;
+    return <section key={group.label} className="space-y-1 pb-2" aria-label={group.label}>
+      <h2 className="px-3 pt-2 text-[10px] font-bold tracking-wide text-slate-500">{group.label}</h2>
+      {items.map(item => {
+        const Icon = item.icon;
+        return <button key={item.id} type="button" aria-current={activeModule === item.id ? 'page' : undefined}
+          onClick={() => handleSelectModule(item.id)}
+          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-left text-slate-700 hover:bg-slate-100">
+          <Icon className="w-4 h-4 shrink-0" aria-hidden="true" /><span>{item.label}</span>
+        </button>;
+      })}
+    </section>;
+  });
 
   const roleBadgeClass =
     displayUser.role === 'guest'
@@ -135,30 +160,7 @@ const GabayShell: React.FC = () => {
           className="flex-1 px-3 py-4 space-y-1 overflow-y-auto"
           aria-label="Primary"
         >
-          {visibleNavItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeModule === item.id;
-            return (
-              <button
-                key={item.id}
-                aria-current={active ? 'page' : undefined}
-                type="button"
-                onClick={() => handleSelectModule(item.id)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-left transition-colors ${
-                  active
-                    ? 'bg-blue-50 text-blue-700 font-bold border border-blue-100'
-                    : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
-                }`}
-              >
-                <Icon
-                  className={`w-4 h-4 shrink-0 ${
-                    active ? 'text-blue-600' : 'text-slate-400'
-                  }`}
-                />
-                <span className="leading-relaxed">{item.label}</span>
-              </button>
-            );
-          })}
+          {renderNavigation()}
         </nav>
 
         {/* Sidebar Footer: Authenticated Account & Logout */}
@@ -221,46 +223,10 @@ const GabayShell: React.FC = () => {
               </button>
             </div>
 
-            <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-              {visibleNavItems.map((item) => {
-                const Icon = item.icon;
-                const active = activeModule === item.id;
-                return (
-                  <button
-                    key={item.id}
-                aria-current={active ? 'page' : undefined}
-                    type="button"
-                    onClick={() => handleSelectModule(item.id)}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-left transition-colors ${
-                      active
-                        ? 'bg-blue-50 text-blue-700 font-bold'
-                        : 'text-slate-600 hover:bg-slate-100'
-                    }`}
-                  >
-                    <Icon
-                      className={`w-4 h-4 shrink-0 ${
-                        active ? 'text-blue-600' : 'text-slate-400'
-                      }`}
-                    />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
+            <nav aria-label="Mobile primary" className="flex-1 p-3 space-y-1 overflow-y-auto">
+              {renderNavigation()}
             </nav>
 
-            <div className="p-3 border-t border-slate-200">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileNavOpen(false);
-                  handleAuthAction();
-                }}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-orange-700"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                {currentUser ? 'Sign Out' : 'Sign in'} ({displayUser.role})
-              </button>
-            </div>
           </aside>
       </dialog>
 
@@ -291,14 +257,6 @@ const GabayShell: React.FC = () => {
             </div>
           </div>
 
-          <div className="hidden xl:flex items-center gap-2 text-xs text-slate-500 whitespace-nowrap shrink-0">
-            <span className="tabular-nums text-slate-700 font-semibold">
-              {manilaTime.time12}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>Asia/Manila</span>
-          </div>
-
           <div className="flex items-center gap-2 shrink-0">
             <span
               className={`hidden sm:inline-block px-2.5 py-1 rounded-md border text-[11px] font-bold capitalize ${roleBadgeClass}`}
@@ -308,7 +266,7 @@ const GabayShell: React.FC = () => {
             <button
               type="button"
               onClick={handleAuthAction}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-200 transition-colors whitespace-nowrap"
+              className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-200 transition-colors whitespace-nowrap"
             >
               <LogOut className="w-3.5 h-3.5 text-orange-600" />
               <span>{currentUser ? 'Sign Out' : 'Sign in'}</span>
@@ -322,9 +280,7 @@ const GabayShell: React.FC = () => {
             <span>{manilaTime.dateReadable} · Asia/Manila</span>
             <span className="font-semibold text-blue-900">{manilaTime.time12}</span>
           </div>
-          {['room-directory', 'room-schedules', 'faculty-directory', 'guardhouse-scanner'].includes(activeModule) && (
-            <p className="hidden lg:block rounded-lg bg-blue-50 border border-blue-100 p-3 text-xs text-blue-900 leading-relaxed">Schedules show room assignments. Campus presence reflects guardhouse records. Classroom use remains unconfirmed.</p>
-          )}
+
           <SyncStatus />
           {accessDeniedNotice && (
             <div className="p-3.5 rounded-xl bg-orange-50 border border-orange-300 text-xs text-orange-950 flex items-center justify-between gap-3">

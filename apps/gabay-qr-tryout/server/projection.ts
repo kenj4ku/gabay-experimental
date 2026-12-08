@@ -1,5 +1,6 @@
 import type { StateRow } from './database.ts';
 import type { UserAccount } from '../src/types/gabay.ts';
+import { requireSignedInAccount } from './access.ts';
 
 function publicAccount(account: UserAccount) {
   const { password: _password, ...safe } = account;
@@ -8,8 +9,12 @@ function publicAccount(account: UserAccount) {
 
 export function projectSnapshot(row: StateRow, accountId: string | null) {
   const state = row.data;
-  const account = state.accounts.find(candidate => candidate.id === accountId && candidate.status !== 'disabled');
-  const scanners = account?.status === 'active'
+  const account = requireSignedInAccount(state, accountId);
+  const approved = account.status === 'active';
+  const guest = account.role === 'guest';
+  const memberData = approved && !guest;
+  const ownAccount = guest && !approved ? { ...publicAccount(account), qrCodeValue: undefined, qrActive: false } : publicAccount(account);
+  const scanners = approved && !guest
     ? state.scanners.filter(scanner => scanner.enabled && scanner.operatorAccountIds.includes(account.id))
     : [];
   const privileged = account?.role === 'admin';
@@ -17,26 +22,26 @@ export function projectSnapshot(row: StateRow, accountId: string | null) {
   const accounts = privileged ? state.accounts : state.accounts.filter(candidate => candidate.id === account?.id);
   return {
     state: {
-      accounts: accounts.map(publicAccount),
-      buildings: state.buildings,
-      rooms: state.rooms,
-      faculty: state.faculty.map(member => ({
+      accounts: guest ? [ownAccount] : accounts.map(publicAccount),
+      buildings: approved ? state.buildings : [],
+      rooms: memberData ? state.rooms : [],
+      faculty: memberData ? state.faculty.map(member => ({
         ...member,
         qrCodeValue: showPasses || account?.facultyId === member.id ? member.qrCodeValue : '',
-      })),
-      schedules: state.schedules,
-      consultations: state.consultations,
-      presenceRecords: state.presenceRecords,
+      })) : [],
+      schedules: memberData ? state.schedules : [],
+      consultations: memberData ? state.consultations : [],
+      presenceRecords: approved ? state.presenceRecords.filter(record => !guest || record.personId === account.id) : [],
       qrScanLogs: showPasses ? state.qrScanLogs : [],
-      demoTimeOverride: state.demoTimeOverride,
+      demoTimeOverride: memberData ? state.demoTimeOverride : null,
     },
-    currentUser: account ? publicAccount(account) : null,
+    currentUser: ownAccount,
     serverNow: new Date().toISOString(),
     sync: { revision: row.revision, updatedAt: new Date(row.updated_at).toISOString() },
     scanners,
-    campusSessions: state.campusSessions,
-    locationSessions: state.locationSessions,
-    lastRecordedLocations: state.lastRecordedLocations,
-    personRevisions: state.personRevisions,
+    campusSessions: approved ? state.campusSessions.filter(session => !guest || session.personId === account.id) : [],
+    locationSessions: memberData ? state.locationSessions : [],
+    lastRecordedLocations: memberData ? state.lastRecordedLocations : [],
+    personRevisions: memberData ? state.personRevisions : {},
   };
 }

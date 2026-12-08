@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+﻿import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeftRight,
@@ -149,7 +149,7 @@ export const WalkingDirectionsModule: React.FC = () => {
               Campus Walking Directions
             </h2>
             <p className="text-xs text-slate-500">
-              Select your starting point (&ldquo;YOU ARE HERE&rdquo;) and destination, then start navigation to display the shortest verified pedestrian path.
+              Select your starting point (&ldquo;YOU ARE HERE&rdquo;) and destination, then start navigation to display the shortest route along mapped pedestrian paths. Distances and walking times are estimates.
             </p>
           </div>
           <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
@@ -251,7 +251,7 @@ export const WalkingDirectionsModule: React.FC = () => {
       {/* Map + Step-by-Step Instructions */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         <div className="xl:col-span-8">
-          <InteractiveSvgViewport
+          <InteractiveSvgViewport resetKey={`${effectiveStartId}:${effectiveEndId}:${directionsActive}`}
             viewBox={`0 0 ${CAMPUS_MAP_SIZE} ${CAMPUS_MAP_SIZE}`}
             toolbarExtra={
               <div className="flex items-center gap-3 text-xs text-slate-600">
@@ -303,6 +303,14 @@ export const WalkingDirectionsModule: React.FC = () => {
                     handleMapSelect(entry.id);
                   }}
                   className="cursor-pointer"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Select ${clickTarget === 'start' ? 'starting point' : 'destination'}: ${entry.fullName}`}
+                  onKeyDown={event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault(); handleMapSelect(entry.id);
+                    }
+                  }}
                 >
                   <title>{entry.fullName}</title>
                   {entry.shapes.map((shape, idx) =>
@@ -333,7 +341,7 @@ export const WalkingDirectionsModule: React.FC = () => {
               );
             })}
 
-            {/* Route Overlay — rendered ONLY while navigation is active and a verified route exists */}
+            {/* Route Overlay — rendered ONLY while navigation is active and a mapped route exists */}
             {directionsActive && route && route.points.length > 1 && (
               <g style={{ pointerEvents: 'none' }}>
                 <polyline
@@ -448,7 +456,7 @@ export const WalkingDirectionsModule: React.FC = () => {
               </h3>
               {directionsActive && route ? (
                 <div className="flex items-center gap-2 text-xs text-slate-600 mt-1 tabular-nums">
-                  <span>~{route.estimatedMeters} meters</span>
+                  <span>Est. {route.estimatedMeters} meters</span>
                   <span aria-hidden="true">·</span>
                   <span>Est. {route.estimatedMinutes} min walk</span>
                 </div>
@@ -493,7 +501,7 @@ export const WalkingDirectionsModule: React.FC = () => {
                   Directions Currently Unavailable
                 </p>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  The verified campus walking route guide does not establish a connected pedestrian path or access point for{' '}
+                  The mapped campus walking route guide does not establish a connected pedestrian path or access point for{' '}
                   {startEntry && (!startEntry.graphNodeIds || startEntry.graphNodeIds.length === 0)
                     ? startEntry.fullName
                     : endEntry?.fullName ?? 'this location'}
@@ -514,9 +522,9 @@ export const WalkingDirectionsModule: React.FC = () => {
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2.5 text-xs text-slate-600">
             <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-slate-800">Verified Pedestrian Routing</p>
+              <p className="font-semibold text-slate-800">Mapped Pedestrian Paths</p>
               <p className="mt-0.5 leading-relaxed">
-                Routes strictly follow verified campus walkways and building entrances. Multi-entrance buildings automatically use the entrance yielding the shortest valid path, and routes clear automatically when navigation ends.
+                Routes use mapped pedestrian paths and building entrances. Distances and walking times are estimates, not field-validated measurements. Multi-entrance buildings automatically use the entrance yielding the shortest valid path, and routes clear automatically when navigation ends.
               </p>
             </div>
           </div>

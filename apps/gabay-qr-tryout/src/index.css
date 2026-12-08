@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 @theme {
   --font-display: Arial, Helvetica, sans-serif;
@@ -97,3 +97,86 @@ nav button { min-height: 44px; }
 
 .faculty-card-trigger:focus-visible { outline-offset: -4px; }
 @media (max-width: 640px) { summary { min-height: 44px; align-content: center; } }
+
+/* Welcome / sign-in: scoped so the campus screens keep their existing layout. */
+.welcome-page { min-height: 100vh; min-height: 100svh; background: #F7FAFC; display: grid; align-items: center; padding: clamp(1.5rem, 6vh, 5rem) 2rem; }
+.welcome-layout { width: 100%; max-width: 65rem; margin-inline: auto; display: grid; grid-template-columns: 1fr 26rem; gap: clamp(3rem, 7vw, 7rem); align-items: center; }
+.welcome-brand { min-width: 0; }
+.welcome-identity { display: flex; align-items: center; gap: 1.25rem; }
+.welcome-logo { width: 6.5rem; height: auto; flex-shrink: 0; mix-blend-mode: multiply; }
+.welcome-wordmark { font-size: 2.25rem; letter-spacing: .13em; font-weight: 800; line-height: 1.1; color: #123B70; }
+.welcome-campus { color: #52657a; font-size: .75rem; margin-top: .5rem; }
+.welcome-name { display: grid; justify-items: stretch; }
+.welcome-name .welcome-wordmark { letter-spacing: .13em; padding-inline-start: .13em; }
+.welcome-name .welcome-campus { text-align: center; }
+.welcome-tagline { margin-top: 2rem; color: #52657a; font-size: .6875rem; font-weight: 700; letter-spacing: .15em; }
+.welcome-intro { margin-top: 2.5rem; }
+.welcome-marker { display: block; width: 2.5rem; height: .25rem; background: #F59E0B; margin-bottom: 1.5rem; border-radius: 1rem; }
+.welcome-intro h1 { font-size: clamp(2.5rem, 4.5vw, 3.5rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.08; text-wrap: initial; }
+.welcome-entry { min-width: 0; }
+.welcome-card { padding: 2rem; border: 1px solid #dce5ee; border-radius: 1.5rem; background: white; box-shadow: 0 12px 40px -24px rgb(18 59 112 / .24); }
+.welcome-form-intro h2 { font-size: 1.75rem; line-height: 1.2; font-weight: 700; letter-spacing: -.035em; }
+.welcome-form-intro > p:last-child { font-size: .8125rem; line-height: 1.6; color: #52657a; margin-top: .5rem; }
+.welcome-card form { margin-top: 1.75rem; display: grid; gap: 1.25rem; }
+.welcome-field { min-width: 0; }
+.welcome-field label { display: block; font-size: .8125rem; font-weight: 600; color: #263b50; margin-bottom: .5rem; }
+.welcome-field label span { font-weight: 400; color: #52657a; }
+.welcome-field input { display: block; width: 100%; min-width: 0; min-height: 3rem; font-size: 1rem; padding: .6875rem .875rem; border: 1px solid #687c92; border-radius: .625rem; background: white; color: #0f172a; scroll-margin-block: 5rem; }
+.welcome-field input::placeholder { color: #52657a; font-size: .875rem; }
+.welcome-field input[aria-invalid=true] { border-color: #a64c00; }
+.welcome-password { position: relative; }
+.welcome-password input { padding-right: 3.5rem; }
+.welcome-password button { position: absolute; inset-inline-end: 1px; top: 1px; width: 3rem; height: calc(100% - 2px); min-height: 2.875rem; display: grid; place-items: center; color: #52657a; border-radius: .5rem; }
+.welcome-password button:focus-visible { outline-offset: -4px; }
+.welcome-primary { width: 100%; min-height: 3rem; display: flex; align-items: center; justify-content: center; gap: .75rem; padding: .75rem 1rem; border-radius: .625rem; font-size: .875rem; font-weight: 600; }
+.welcome-primary { color: white; background: #123B70; border: 1px solid #123B70; }
+.welcome-primary:hover { background: #10335f; }
+.welcome-page button:disabled { opacity: .6; cursor: wait; }
+.welcome-guest-link { min-height: 3rem; width: 100%; color: #52657a; font-size: .75rem; margin-top: .375rem; padding-block: .5rem; }
+.welcome-guest-link span { color: #123B70; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.welcome-error { display: flex; gap: .625rem; align-items: flex-start; color: #783700; background: #fff7ed; border: 1px solid #a64c00; padding: .875rem; border-radius: .625rem; font-size: .8125rem; line-height: 1.5; overflow-wrap: anywhere; }
+.welcome-error svg { flex-shrink: 0; margin-top: .125rem; }
+.welcome-back { min-height: 3rem; display: flex; gap: .5rem; align-items: center; font-size: .8125rem; color: #123B70; margin-bottom: .75rem; }
+.welcome-registration-note { color: #52657a; background: #edf5fc; border-radius: .625rem; padding: .875rem; font-size: .75rem; line-height: 1.6; }
+.welcome-connection { margin-top: .75rem; font-size: .75rem; color: #783700; }
+.welcome-connection button { min-height: 3rem; text-decoration: underline; font-weight: 600; }
+.welcome-footer { margin-top: .75rem; }
+.welcome-footer details { background: transparent; border: 0; padding: 0 .5rem; }
+.welcome-footer summary { min-height: 3rem; align-content: center; font-weight: 400; color: #52657a; }
+.welcome-page :is(h2, .welcome-error):focus { outline: 2px solid #123B70; outline-offset: 4px; }
+@media (max-width: 899px) {
+  .welcome-page { padding: 2rem 1.25rem; align-items: start; }
+  .welcome-layout { max-width: 27rem; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .welcome-identity { gap: .875rem; }
+  .welcome-logo { width: 4rem; }
+  .welcome-wordmark { font-size: 1.75rem; }
+  .welcome-campus { margin-top: .25rem; }
+  .welcome-intro { margin-top: 1.5rem; }
+  .welcome-tagline { margin-top: 1rem; font-size: .625rem; }
+  .welcome-marker { width: 1.75rem; margin-bottom: .875rem; height: .1875rem; }
+  .welcome-intro h1 { font-size: 2rem; line-height: 1.13; max-width: 21rem; }
+  .welcome-desktop-break { display: none; }
+  .welcome-card { padding: 1.5rem; border-radius: 1.25rem; }
+  .welcome-form-intro h2 { font-size: 1.5rem; }
+  .welcome-card form { margin-top: 1.25rem; gap: 1rem; }
+}
+@media (max-width: 899px) and (max-height: 740px) {
+  .welcome-page { padding: 1rem; }
+  .welcome-layout { gap: 1rem; }
+  .welcome-logo { width: 3rem; }
+  .welcome-wordmark { font-size: 1.5rem; }
+  .welcome-intro { margin-top: .875rem; }
+  .welcome-tagline { margin-top: .75rem; }
+  .welcome-marker { display: none; }
+  .welcome-intro h1 { font-size: 1.625rem; }
+  .welcome-card { padding: 1.125rem; }
+  .welcome-card form { margin-top: 1rem; gap: .875rem; }
+}
+
+
+/* Custom gestures apply only inside the map; page gestures outside remain native. */
+.svg-viewport-canvas { width: 100%; min-width: 0; max-height: 72vh; max-height: 72dvh; overflow: hidden; background: #edf2f7; position: relative; touch-action: none; }
+.svg-viewport-canvas svg { overflow: hidden; user-select: none; max-width: none; max-height: none; }
+.svg-viewport-image { position: absolute; display: block; }
+.svg-viewport-canvas:focus-visible { outline-offset: -3px; }
+.svg-viewport-content { transform-box: view-box; }

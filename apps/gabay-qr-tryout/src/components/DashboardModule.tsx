@@ -103,7 +103,7 @@ export const DashboardModule: React.FC = () => {
               Welcome to GABAY, {currentUser?.fullName}
             </h1>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Explore the interactive 3D campus map, browse campus buildings and facilities, follow paved walking directions, and view your issued Guest QR pass.
+              Explore the interactive 3D campus map, browse campus buildings and facilities, follow mapped walking directions, and view your issued Guest QR pass.
             </p>
           </div>
 
@@ -152,7 +152,7 @@ export const DashboardModule: React.FC = () => {
               Walking Directions
             </div>
             <p className="text-xs text-slate-600">
-              Follow verified paved campus pathways from the Guardhouse to your destination.
+              Follow mapped pedestrian paths between connected campus locations. Distances and walking times are estimates.
             </p>
           </button>
 

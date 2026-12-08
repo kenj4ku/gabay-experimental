@@ -5,7 +5,9 @@ import { INITIAL_ACCOUNTS } from '../src/data/demoSeed.ts';
 import { readState } from './database.ts';
 
 const SESSION_HOURS = 12;
-const COOKIE_NAME = 'gabay_session';
+// Previous sessions did not distinguish password-free trials from credential sign-in.
+// Both a new cookie and hash namespace require a fresh credential sign-in once.
+const COOKIE_NAME = 'gabay_session_v2';
 
 function derivePassword(password: string, salt: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -28,7 +30,7 @@ export async function verifyPassword(password: string, encoded: string) {
 }
 
 export function tokenHash(token: string) {
-  return createHash('sha256').update(token).digest('hex');
+  return createHash('sha256').update(`credential-session-v2:${token}`).digest('hex');
 }
 
 export function requestSessionHash(req: Request): string | null {

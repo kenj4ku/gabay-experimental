@@ -165,7 +165,7 @@ export const DirectoryModule: React.FC = () => {
 
                   {entry.hasIndoorFloorPlan ? (
                     <p className="text-xs font-medium text-blue-700">
-                      Indoor Floor Plan Available · {csdRoomCount} classrooms
+                      Indoor Floor Plan Available {canViewRooms ? `- ${csdRoomCount} classrooms` : ""}
                     </p>
                   ) : entry.indoorNotice ? (
                     <p className="text-xs text-slate-500 italic">{entry.indoorNotice}</p>

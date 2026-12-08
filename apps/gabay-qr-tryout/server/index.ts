@@ -12,6 +12,7 @@ import {
 import { applyAction } from './actions.ts';
 import { planQrScan, ScanValidationError, type ScanCommand, type ScanPlan } from './qrDomain.ts';
 import { projectSnapshot } from './projection.ts';
+import { requireSignedInAccount } from './access.ts';
 import type { ServerState } from './model.ts';
 import { getManilaTimeSnapshot } from '../src/utils/availability.ts';
 import type { UserAccount } from '../src/types/gabay.ts';
@@ -41,10 +42,18 @@ app.use((req, res, next) => {
   next();
 });
 
-const listeners = new Set<Response>();
+const listeners = new Map<Response, Request>();
+async function emitAuthorized(res: Response, req: Request, data: string) {
+  try {
+    const actorId = await sessionAccountId(pool, req);
+    const row = await readState(pool);
+    requireSignedInAccount(row.data, actorId);
+    if (!res.writableEnded) res.write(data);
+  } catch { res.end(); }
+}
 function broadcast(revision: number) {
   const data = `event: revision\ndata: ${JSON.stringify({ revision, serverNow: new Date().toISOString() })}\n\n`;
-  for (const res of listeners) res.write(data);
+  for (const [res, req] of listeners) void emitAuthorized(res, req, data);
 }
 function route(handler: (req: Request, res: Response) => Promise<void>) {
   return (req: Request, res: Response, next: NextFunction) => void handler(req, res).catch(next);
@@ -66,19 +75,30 @@ app.get('/api/health', route(async (_req, res) => {
   await pool.query('SELECT 1');
   res.json({ ok: true, persistence: 'postgres' });
 }));
+// This is the only anonymous session probe. It never returns application data
+// without a valid server session.
+app.get('/api/auth/session', route(async (req, res) => {
+  const actor = await sessionAccountId(pool, req);
+  if (!actor) { res.json({ currentUser: null }); return; }
+  const row = await readState(pool);
+  const account = row.data.accounts.find(candidate => candidate.id === actor && candidate.status !== 'disabled');
+  res.json(account ? projectSnapshot(row, actor) : { currentUser: null });
+}));
 app.get('/api/state', route(async (req, res) => {
   const [row, actor] = await Promise.all([readState(pool), sessionAccountId(pool, req)]);
   res.json(projectSnapshot(row, actor));
 }));
-app.get('/api/events', route(async (_req, res) => {
+app.get('/api/events', route(async (req, res) => {
+  const actor = await sessionAccountId(pool, req);
   const row = await readState(pool);
+  requireSignedInAccount(row.data, actor);
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Connection', 'keep-alive');
   res.setHeader('X-Accel-Buffering', 'no');
   res.flushHeaders();
   res.write(`event: revision\ndata: ${JSON.stringify({ revision: row.revision })}\n\n`);
-  listeners.add(res);
-  const timer = setInterval(() => res.write(`: heartbeat ${Date.now()}\n\n`), 15_000);
+  listeners.set(res, req);
+  const timer = setInterval(() => void emitAuthorized(res, req, `: heartbeat ${Date.now()}\n\n`), 5000);
   res.on('close', () => { clearInterval(timer); listeners.delete(res); });
 }));
 
@@ -99,21 +119,12 @@ app.post('/api/auth/login', route(async (req, res) => {
   await issueSession(pool, req, res, account.id);
   res.json({ ok: true, message: 'Signed in.', snapshot: projectSnapshot(await readState(pool), account.id) });
 }));
-app.post('/api/auth/trial', route(async (req, res) => {
-  limitAttempts(req, 'trial', 120);
-  if (!['student', 'faculty'].includes(req.body.role)) throw new ScanValidationError('invalid-trial', 'Choose a student or faculty tryout.', 400);
-  const row = await readState(pool);
-  const id = req.body.role === 'student' ? 'acc-student-1' : 'acc-faculty-juan';
-  const account = row.data.accounts.find(candidate => candidate.id === id && candidate.status === 'active' && candidate.role === req.body.role);
-  if (!account) throw new ScanValidationError('trial-unavailable', 'This fictional tryout account is currently unavailable.', 409);
-  await issueSession(pool, req, res, account.id);
-  res.json({ ok: true, message: 'Fictional tryout session started.', snapshot: projectSnapshot(row, account.id) });
-}));
 app.post('/api/auth/logout', route(async (req, res) => {
   const hash = requestSessionHash(req);
   if (hash) await pool.query('DELETE FROM gabay_auth_sessions WHERE token_hash=$1', [hash]);
+  for (const [stream, request] of listeners) if (requestSessionHash(request) === hash) stream.end();
   clearSessionCookie(req, res);
-  res.json({ ok: true, message: 'Signed out.', snapshot: projectSnapshot(await readState(pool), null) });
+  res.json({ ok: true, message: 'Signed out.' });
 }));
 app.post('/api/auth/register', route(async (req, res) => {
   limitAttempts(req, 'register', 20);
@@ -290,7 +301,7 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
 const port = Number(process.env.PORT ?? 3001);
 const server = app.listen(port, '0.0.0.0', () => console.log(`GABAY shared server listening on port ${port}`));
 async function shutdown() {
-  for (const res of listeners) res.end();
+  for (const res of listeners.keys()) res.end();
   server.close();
   await pool.end();
 }

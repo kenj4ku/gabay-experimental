@@ -1,4 +1,4 @@
-import { RecordedLocation } from './RecordedLocation';
+﻿import { RecordedLocation } from './RecordedLocation';
 import { MobileDisclosure } from './MobileDisclosure';
 import React, { useMemo, useState } from 'react';
 import {
@@ -38,7 +38,7 @@ const TWO_FLOOR_BUILDING_IDS = [
 
 export const RoomDirectoryModule: React.FC = () => {
   const {
-    roomAvailability,
+    roomAvailability, selectedRoomBuildingId: selectedBuildingId, setSelectedRoomBuildingId: setSelectedBuildingId, openBuildingInMap,
     buildings,
     rooms,
     schedules,
@@ -50,9 +50,6 @@ export const RoomDirectoryModule: React.FC = () => {
     setSelectedRoomId,
   } = useGabay();
 
-  const [selectedBuildingId, setSelectedBuildingId] = useState<string>(
-    'computer-studies-department'
-  );
   const [roomSearch, setRoomSearch] = useState('');
   const [hoveredRoomId, setHoveredRoomId] = useState<string | null>(null);
 
@@ -132,7 +129,7 @@ export const RoomDirectoryModule: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5"><button type="button" onClick={() => openBuildingInMap(selectedBuildingId)} className="min-h-11 px-3 py-2 border border-blue-200 rounded-lg text-sm font-semibold text-blue-900">Back to campus map</button>
       {/* Building Switcher */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
@@ -246,9 +243,9 @@ export const RoomDirectoryModule: React.FC = () => {
 
             <InteractiveSvgViewport
               viewBox={floorViewBox}
-              aspectRatioClass="aspect-[710/580]"
-              minZoom={1}
-              maxZoom={3.5}
+              fitLabel="Fit floor plan"
+              resetKey={selectedCsdFloor}
+
               toolbarExtra={
                 <div className="flex items-center gap-2 text-xs text-slate-700">
                   <DoorOpen className="w-4 h-4 text-blue-600" />
@@ -277,23 +274,17 @@ export const RoomDirectoryModule: React.FC = () => {
                 let fill = 'rgba(100, 116, 139, 0.14)';
                 let stroke = '#64748b';
                 if (av.status === 'Scheduled') {
-                  fill = isSelected
-                    ? 'rgba(37, 99, 235, 0.42)'
-                    : isHovered
+                  fill = isHovered
                       ? 'rgba(37, 99, 235, 0.30)'
                       : 'rgba(37, 99, 235, 0.20)';
                   stroke = '#1d4ed8';
                 } else if ((av.status === 'Pending' || av.status === 'Release pending')) {
-                  fill = isSelected
-                    ? 'rgba(234, 88, 12, 0.38)'
-                    : isHovered
+                  fill = isHovered
                       ? 'rgba(234, 88, 12, 0.28)'
                       : 'rgba(234, 88, 12, 0.18)';
                   stroke = '#c2410c';
                 } else {
-                  fill = isSelected
-                    ? 'rgba(15, 23, 42, 0.22)'
-                    : isHovered
+                  fill = isHovered
                       ? 'rgba(37, 99, 235, 0.14)'
                       : 'rgba(148, 163, 184, 0.08)';
                   stroke = isSelected ? '#0f172a' : isHovered ? '#1d4ed8' : 'transparent';
@@ -317,6 +308,7 @@ export const RoomDirectoryModule: React.FC = () => {
                     className="cursor-pointer focus:outline-none"
                     pointerEvents="all"
                     role="button"
+                    aria-pressed={isSelected}
                     tabIndex={0}
                     aria-label={`${room.label} (${room.floorLabel}) - ${getRoomStatusLabel(av.status, av.isConfirmationOverdue)}`}
                   >
@@ -333,6 +325,12 @@ export const RoomDirectoryModule: React.FC = () => {
                       strokeWidth={isSelected ? 4.5 : isHovered ? 3 : 1.5}
                       pointerEvents="all"
                     />
+                    {isSelected && <g pointerEvents="none" aria-hidden="true" data-room-selection={room.id}>
+                      <rect x={room.rect.x} y={room.rect.y} width={room.rect.width} height={room.rect.height} fill="none" stroke="#ffffff" strokeWidth={7} vectorEffect="non-scaling-stroke" />
+                      <rect x={room.rect.x} y={room.rect.y} width={room.rect.width} height={room.rect.height} fill="none" stroke="#0f172a" strokeWidth={3} vectorEffect="non-scaling-stroke" />
+                      <rect x={room.rect.x + 3} y={room.rect.y + 3} width={62} height={20} rx={3} fill="#0f172a" />
+                      <text x={room.rect.x + 8} y={room.rect.y + 17} fill="#ffffff" fontSize={12} fontWeight="bold">Selected</text>
+                    </g>}
                     {(av.status === 'Scheduled' || (av.status === 'Pending' || av.status === 'Release pending')) && (
                       <circle
                         cx={room.rect.x + room.rect.width - 11}
@@ -370,7 +368,7 @@ export const RoomDirectoryModule: React.FC = () => {
                 <div className="px-5 py-4 border-b border-slate-200 bg-slate-50/70">
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <span className="text-xs font-medium text-slate-500">
-                      COMPUTER STUDIES DEPARTMENT · {selectedRoom.floorLabel}
+                      Selected room · COMPUTER STUDIES DEPARTMENT · {selectedRoom.floorLabel}
                     </span>
 
                   </div>
@@ -543,11 +541,12 @@ export const RoomDirectoryModule: React.FC = () => {
                       onClick={() => setSelectedRoomId(room.id)}
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
                         active
-                          ? 'bg-blue-600 text-white border-blue-600'
+                          ? 'bg-white text-slate-900 border-slate-900 ring-2 ring-slate-900'
                           : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
                       {room.label}
+                      {active && <span className="block text-[10px] font-bold">Selected</span>}
                       {room.id === 'csd-2f-cl3-north'
                         ? ' (North)'
                         : room.id === 'csd-2f-cl3-center'
@@ -555,9 +554,7 @@ export const RoomDirectoryModule: React.FC = () => {
                           : ''}
                       <span
                         className={`ml-1.5 text-[10px] ${
-                          active
-                            ? 'text-blue-100'
-                            : av.status === 'Scheduled'
+                          av.status === 'Scheduled'
                               ? 'text-blue-700'
                               : (av.status === 'Pending' || av.status === 'Release pending')
                                 ? 'text-orange-700'
@@ -575,7 +572,7 @@ export const RoomDirectoryModule: React.FC = () => {
         </div>
       )}
 
-      <MobileDisclosure title="Browse all classrooms">
+      {selectedBuildingId === 'computer-studies-department' && <MobileDisclosure title="Browse all classrooms">
       {/* Searchable Classroom Directory Table */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -687,7 +684,7 @@ export const RoomDirectoryModule: React.FC = () => {
           </table>
         </div>
       </div>
-      </MobileDisclosure>
+      </MobileDisclosure>}
     </div>
   );
 };

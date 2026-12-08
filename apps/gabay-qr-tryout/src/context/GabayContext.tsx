@@ -1,5 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { CSD_FLOOR_SPACES, INITIAL_CAMPUS_ENTRIES } from '../data/campusData';
+﻿import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+
 import type { AppModule, CampusBuildingOrFacility, CampusPresenceRecord, ClassSchedule, ConsultationSlot, FacultyMember, FloorPlanId, FloorRoomSpace, ProfessorConfirmation, QrScanLogEntry, UserAccount } from '../types/gabay';
 import type { CampusSession, LastRecordedLocation, LocationSession, ScannerStation } from '../../server/qrDomain';
 import { evaluateRoomAvailability, getManilaTimeSnapshot } from '../utils/availability';
@@ -41,22 +41,22 @@ export interface GuestRegistrationInput {
 interface ApiResult extends QrScanOutcome { snapshot?: SharedSnapshot }
 
 const EMPTY_STATE: SharedState = {
-  accounts: [], buildings: INITIAL_CAMPUS_ENTRIES, rooms: CSD_FLOOR_SPACES,
+  accounts: [], buildings: [], rooms: [],
   faculty: [], schedules: [], consultations: [], presenceRecords: [], qrScanLogs: [], demoTimeOverride: null,
 };
-const PUBLIC_MODULES: AppModule[] = ['dashboard', 'campus-map', 'directory', 'room-directory', 'room-schedules', 'faculty-directory', 'consultation-hours', 'walking-directions'];
+const MEMBER_MODULES: AppModule[] = ['dashboard', 'campus-map', 'directory', 'room-directory', 'room-schedules', 'faculty-directory', 'consultation-hours', 'walking-directions'];
 
 function useGabayState() {
   const [state, setState] = useState<SharedState>(EMPTY_STATE);
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
-  const [publicBrowsing, setPublicBrowsing] = useState(() => PUBLIC_MODULES.includes(new URLSearchParams(window.location.search).get('view') as AppModule));
   const [activeModule, setActiveModuleState] = useState<AppModule>(() => {
     const requested = new URLSearchParams(window.location.search).get('view') as AppModule;
-    return [...PUBLIC_MODULES, 'my-qr-profile', 'guardhouse-scanner', 'admin'].includes(requested) ? requested : 'dashboard';
+    return [...MEMBER_MODULES, 'my-qr-profile', 'guardhouse-scanner', 'admin'].includes(requested) ? requested : 'dashboard';
   });
   const [selectedMapEntryId, setSelectedMapEntryId] = useState<string | null>(null);
   const [selectedCsdFloor, setSelectedCsdFloor] = useState<FloorPlanId>('first-floor');
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+  const [selectedRoomBuildingId, setSelectedRoomBuildingId] = useState('computer-studies-department');
   const [directionsStartId, setDirectionsStartId] = useState('administration-building');
   const [directionsEndId, setDirectionsEndId] = useState('computer-studies-department');
   const [directionsActive, setDirectionsActive] = useState(false);
@@ -77,6 +77,18 @@ function useGabayState() {
   const loadingRef = useRef(false);
   const savingRef = useRef(false);
   const retryRequestsRef = useRef(new Map<string, string>());
+
+  const clearSession = useCallback(() => {
+    setCurrentUser(null); setState(EMPTY_STATE); revisionRef.current = -1;
+    setScanners([]); setCampusSessions([]); setLocationSessions([]);
+    setLastRecordedLocations([]); setPersonRevisions({});
+    setSyncFeedback(null); setAccessDeniedNotice(null); setLastSyncedAt(null);
+    retryRequestsRef.current.clear();
+    setActiveModuleState('dashboard');
+    const url = new URL(window.location.href);
+    url.searchParams.delete('view');
+    window.history.replaceState(null, '', url);
+  }, []);
 
   const applySnapshot = useCallback((snapshot: SharedSnapshot) => {
     if (!snapshot?.state || !snapshot.sync) return;
@@ -100,34 +112,44 @@ function useGabayState() {
     loadingRef.current = true;
     const generation = generationRef.current;
     try {
-      const response = await fetch('/api/state', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(12000) });
+      const response = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(12000) });
       if (!response.ok) throw new Error('Shared data could not be loaded.');
       const snapshot = await response.json() as SharedSnapshot;
-      if (generation === generationRef.current) applySnapshot(snapshot);
+      if (generation === generationRef.current) {
+        if (snapshot.currentUser) applySnapshot(snapshot);
+        else { clearSession(); setConnectionStatus('connected'); }
+      }
     } catch {
       if (generation === generationRef.current) setConnectionStatus('offline');
     } finally {
       loadingRef.current = false;
     }
-  }, [applySnapshot]);
+  }, [applySnapshot, clearSession]);
 
   useEffect(() => {
     void refreshSharedState();
-    const events = new EventSource('/api/events', { withCredentials: true });
+    const events = currentUser ? new EventSource('/api/events', { withCredentials: true }) : null;
     const refresh = () => { void refreshSharedState(); };
-    events.onmessage = refresh;
-    events.addEventListener('revision', refresh);
-    events.onopen = refresh;
+    if (events) {
+      events.onmessage = refresh;
+      events.addEventListener('revision', refresh);
+      events.onopen = refresh;
+    }
     const poll = window.setInterval(refresh, 5000);
     const clock = window.setInterval(() => setTick(value => value + 1), 1000);
     window.addEventListener('online', refresh);
     const offline = () => setConnectionStatus('offline');
     window.addEventListener('offline', offline);
-    return () => {
-      events.close(); window.clearInterval(poll); window.clearInterval(clock);
-      window.removeEventListener('online', refresh); window.removeEventListener('offline', offline);
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) { generationRef.current += 1; clearSession(); loadingRef.current = false; refresh(); }
     };
-  }, [refreshSharedState]);
+    window.addEventListener('pageshow', restore);
+    return () => {
+      events?.close(); window.clearInterval(poll); window.clearInterval(clock);
+      window.removeEventListener('online', refresh); window.removeEventListener('offline', offline);
+      window.removeEventListener('pageshow', restore);
+    };
+  }, [refreshSharedState, currentUser?.id, clearSession]);
 
   const request = async (path: string, body: unknown, retryKey?: string): Promise<ApiResult> => {
     if (savingRef.current) return { ok: false, message: 'Another update is saving. Please wait for its result.' };
@@ -138,6 +160,7 @@ function useGabayState() {
       const response = await fetch(path, { method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) });
       const result = await response.json() as ApiResult & Partial<SharedSnapshot>;
+      if (response.status === 401 && !path.startsWith('/api/auth/')) clearSession();
       if (retryKey && response.status < 500) retryRequestsRef.current.delete(retryKey);
       if (response.status >= 500) setConnectionStatus("offline");
       if (result.snapshot) applySnapshot(result.snapshot);
@@ -166,12 +189,12 @@ function useGabayState() {
     return request('/api/actions', { action, args, requestId, expectedRevision: revisionRef.current }, key);
   };
   const canAccessModule = (module: AppModule, user: UserAccount | null = currentUser): boolean => {
-    if (!user) return PUBLIC_MODULES.includes(module);
-    if (user.status === 'disabled') return PUBLIC_MODULES.includes(module);
+    if (!user) return false;
+    if (user.status === 'disabled') return false;
     if (user.role === 'admin') return module !== 'my-qr-profile';
     if (user.role === 'guest' && user.status !== 'active') return module === 'my-qr-profile';
     if (user.role === 'guest') return ['dashboard', 'campus-map', 'directory', 'walking-directions', 'my-qr-profile'].includes(module);
-    return PUBLIC_MODULES.includes(module) || (user.role === 'faculty' && module === 'my-qr-profile');
+    return MEMBER_MODULES.includes(module) || (user.role === 'faculty' && module === 'my-qr-profile');
   };
   const setActiveModule = (module: AppModule) => {
     if (!canAccessModule(module)) { setAccessDeniedNotice('Sign in with an authorized account to open this section.'); return; }
@@ -190,28 +213,20 @@ function useGabayState() {
   const login = async (identifier: string, password: string): Promise<AuthResult> => {
     generationRef.current += 1;
     const result = await request('/api/auth/login', { identifier, password });
-    if (result.ok) { setPublicBrowsing(false); setActiveModuleState('dashboard'); }
-    return result;
-  };
-  const trialLogin = async (role: 'student' | 'faculty'): Promise<AuthResult> => {
-    generationRef.current += 1;
-    const result = await request('/api/auth/trial', { role });
-    if (result.ok) { setPublicBrowsing(false); setActiveModuleState('dashboard'); }
+    if (result.ok) { setAccessDeniedNotice(null); setActiveModuleState('dashboard'); }
     return result;
   };
   const registerGuest = async (input: GuestRegistrationInput): Promise<AuthResult> => {
     generationRef.current += 1;
     const result = await request('/api/auth/register', input);
-    if (result.ok) { setPublicBrowsing(false); setActiveModuleState('my-qr-profile'); }
+    if (result.ok) { setAccessDeniedNotice(null); setActiveModuleState('my-qr-profile'); }
     return result;
   };
   const logout = async () => {
     generationRef.current += 1;
     const result = await request('/api/auth/logout', {});
-    if (result.ok) { setCurrentUser(null); setPublicBrowsing(false); setActiveModuleState('dashboard'); }
+    if (result.ok) clearSession();
   };
-  const enterPublicCampus = () => { setPublicBrowsing(true); setActiveModule('campus-map'); };
-  const showSignIn = () => setPublicBrowsing(false);
 
   const manilaTime = useMemo(() => getManilaTimeSnapshot(state.demoTimeOverride, new Date(Date.now() + serverOffset)), [state.demoTimeOverride, serverOffset, tick]);
   const roomAvailability = useMemo(() => Object.fromEntries(state.rooms.map(room => [room.id,
@@ -233,20 +248,25 @@ function useGabayState() {
   };
   const openDirectionsTo = (destination: string) => { setDirectionsEndId(destination); setDirectionsActive(true); setActiveModule('walking-directions'); };
   const openBuildingInMap = (id: string) => { setSelectedMapEntryId(id); setActiveModule('campus-map'); };
-  const openCsdRoomDirectory = (roomId?: string, floor?: FloorPlanId) => {
+  const openRoomDirectory = (buildingId: string, roomId?: string, floor?: FloorPlanId) => {
+    if (!canAccessModule('room-directory')) { setActiveModule('room-directory'); return; }
+    const room = roomId ? state.rooms.find(candidate => candidate.id === roomId && candidate.buildingId === buildingId) : null;
+    setSelectedRoomBuildingId(buildingId);
     if (floor) setSelectedCsdFloor(floor);
-    else if (roomId) { const room = state.rooms.find(candidate => candidate.id === roomId); if (room) setSelectedCsdFloor(room.floor); }
-    if (roomId) setSelectedRoomId(roomId);
+    else if (room) setSelectedCsdFloor(room.floor);
+    if (room) setSelectedRoomId(room.id);
     setActiveModule('room-directory');
   };
+  const openCsdRoomDirectory = (roomId?: string, floor?: FloorPlanId) => openRoomDirectory('computer-studies-department', roomId, floor);
 
   return {
-    ...state, currentUser, publicBrowsing, enterPublicCampus, showSignIn, activeModule, setActiveModule,
+    ...state, currentUser, activeModule, setActiveModule,
     canAccessModule, accessDeniedNotice, clearAccessDeniedNotice: () => setAccessDeniedNotice(null),
     selectedMapEntryId, setSelectedMapEntryId, selectedCsdFloor, setSelectedCsdFloor, selectedRoomId, setSelectedRoomId,
+    selectedRoomBuildingId, setSelectedRoomBuildingId, openRoomDirectory,
     directionsStartId, setDirectionsStartId, directionsEndId, setDirectionsEndId, directionsActive, setDirectionsActive,
     openDirectionsTo, openBuildingInMap, openCsdRoomDirectory, manilaTime, roomAvailability, getPersonPresence,
-    login, logout, trialLogin, registerGuest, processQrScan, scanners, campusSessions, locationSessions, lastRecordedLocations,
+    login, logout, registerGuest, processQrScan, scanners, campusSessions, locationSessions, lastRecordedLocations,
     isSaving, syncFeedback, connectionStatus, lastSyncedAt, refreshSharedState,
     lastUpdatedLabel: lastSyncedAt ? getManilaTimeSnapshot(null, new Date(lastSyncedAt)).time12 : 'Waiting for shared records',
     setDemoTimeOverride: (value: string | null) => runAction('setDemoTimeOverride', [value]),

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+﻿import React, { useMemo, useState } from 'react';
 import {
   Building2,
   Compass,
@@ -14,22 +14,18 @@ import {
 import { useGabay } from '../context/GabayContext';
 import { CAMPUS_MAP_IMAGE, CAMPUS_MAP_SIZE } from '../data/campusData';
 import { CampusBuildingOrFacility } from '../types/gabay';
-import { evaluateRoomAvailability } from '../utils/availability';
+
 import { InteractiveSvgViewport } from './InteractiveSvgViewport';
-import { RoomStatusText } from './StatusIndicators';
+
 
 export const CampusMapModule: React.FC = () => {
   const {
-    roomAvailability,
     currentUser,
     canAccessModule,
     buildings,
-    rooms,
-    schedules,
-    manilaTime,
     selectedMapEntryId,
     setSelectedMapEntryId,
-    openCsdRoomDirectory,
+    openRoomDirectory,
     openDirectionsTo,
     setActiveModule,
   } = useGabay();
@@ -56,38 +52,6 @@ export const CampusMapModule: React.FC = () => {
       );
     });
   }, [buildings, kindFilter, searchQuery]);
-
-  // Compute live CSD classroom stats when CSD is selected (classrooms only)
-  const csdRoomStats = useMemo(() => {
-    const interactiveCsdClassrooms = rooms.filter(
-      (r) =>
-        r.buildingId === 'computer-studies-department' &&
-        r.isClassroom &&
-        r.interactive
-    );
-    let occupied = 0;
-    let pending = 0;
-    let unoccupied = 0;
-    const sampleSummaries = interactiveCsdClassrooms.slice(0, 6).map((room) => {
-      const av = roomAvailability[room.id];
-      return { room, av };
-    });
-
-    for (const room of interactiveCsdClassrooms) {
-      const av = roomAvailability[room.id];
-      if (av.status === 'Scheduled') occupied++;
-      else if ((av.status === 'Pending' || av.status === 'Release pending')) pending++;
-      else unoccupied++;
-    }
-
-    return {
-      total: interactiveCsdClassrooms.length,
-      occupied,
-      pending,
-      unoccupied,
-      sampleSummaries,
-    };
-  }, [rooms, schedules, manilaTime.minutesFromMidnight]);
 
   const hoveredEntry = useMemo(
     () => buildings.find((b) => b.id === hoveredId) ?? null,
@@ -150,7 +114,7 @@ export const CampusMapModule: React.FC = () => {
       {/* Main Split: 3D Map Viewport + Distinct Building/Facility Side Panel */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         <div className="xl:col-span-8 space-y-3">
-          <InteractiveSvgViewport
+          <InteractiveSvgViewport resetKey="campus"
             viewBox={`0 0 ${CAMPUS_MAP_SIZE} ${CAMPUS_MAP_SIZE}`}
             toolbarExtra={
               <div className="flex items-center gap-3 text-xs text-slate-600">
@@ -225,6 +189,11 @@ export const CampusMapModule: React.FC = () => {
                     role="button"
                     tabIndex={0}
                     aria-label={entry.fullName}
+                    onKeyDown={event => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault(); setSelectedMapEntryId(entry.id);
+                      }
+                    }}
                   >
                     <title>
                       {entry.fullName}
@@ -410,95 +379,15 @@ export const CampusMapModule: React.FC = () => {
                   </div>
                 </div>
 
-                {selectedEntry.hasIndoorFloorPlan && canOpenIndoorRooms ? (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-700">
-                        CSD Classroom Availability
-                      </span>
-                      <span className="tabular-nums text-slate-500">
-                        {csdRoomStats.total} classrooms
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2 text-center">
-                      <div className="p-2.5 rounded-lg bg-blue-50 border border-blue-200">
-                        <div className="text-base font-bold text-blue-700 tabular-nums">
-                          {csdRoomStats.occupied}
-                        </div>
-                        <div className="text-[11px] font-medium text-blue-700">Scheduled</div>
-                      </div>
-                      <div className="p-2.5 rounded-lg bg-orange-50 border border-orange-200">
-                        <div className="text-base font-bold text-orange-700 tabular-nums">
-                          {csdRoomStats.pending}
-                        </div>
-                        <div className="text-[11px] font-medium text-orange-700">Response / release pending</div>
-                      </div>
-                      <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                        <div className="text-base font-bold text-slate-700 tabular-nums">
-                          {csdRoomStats.unoccupied}
-                        </div>
-                        <div className="text-[11px] font-medium text-slate-600">No active schedule</div>
-                      </div>
-                    </div>
-
-                    <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg">
-                      {csdRoomStats.sampleSummaries.map(({ room, av }) => (
-                        <button
-                          key={room.id}
-                          type="button"
-                          onClick={() => openCsdRoomDirectory(room.id, room.floor)}
-                          className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-slate-50 transition-colors"
-                        >
-                          <div>
-                            <span className="text-xs font-semibold text-slate-900">
-                              {room.label}
-                            </span>
-                            <span className="text-[11px] text-slate-500 ml-2">
-                              {room.floorLabel}
-                            </span>
-                          </div>
-                          <RoomStatusText
-                            status={av.status}
-                            overdue={av.isConfirmationOverdue}
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : selectedEntry.hasIndoorFloorPlan ? (
-                  <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-start gap-2.5">
-                    <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                    <p>
-                      The Computer Studies Department houses 2 floors of classrooms and offices. Building overview and walking navigation are active for guest visitors.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-start gap-2.5">
-                    <Info className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-medium text-slate-900">
-                        {selectedEntry.indoorNotice ||
-                          'Indoor room directory is not yet available for this building.'}
-                      </p>
-                      {selectedEntry.floors === 2 && (
-                        <p className="text-slate-500 mt-1">
-                          This building has two floors. Only the Computer Studies Department (CSD) includes an interactive indoor floor plan.
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )}
-
                 <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
-                  {selectedEntry.hasIndoorFloorPlan && canOpenIndoorRooms && (
+                  {canOpenIndoorRooms && (
                     <button
                       type="button"
-                      onClick={() => openCsdRoomDirectory()}
+                      onClick={() => openRoomDirectory(selectedEntry.id)}
                       className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition-colors whitespace-nowrap"
                     >
                       <DoorOpen className="w-4 h-4" />
-                      Open Classroom Directory
+                      View floor plans & rooms
                     </button>
                   )}
                   <button
@@ -507,7 +396,7 @@ export const CampusMapModule: React.FC = () => {
                     className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap"
                   >
                     <Navigation className="w-4 h-4 text-orange-600" />
-                    Get Walking Directions
+                    Get directions
                   </button>
                 </div>
               </div>
@@ -579,7 +468,7 @@ export const CampusMapModule: React.FC = () => {
                       className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 transition-colors whitespace-nowrap"
                     >
                       <Navigation className="w-4 h-4" />
-                      Get Walking Directions to Facility
+                      Get directions to Facility
                     </button>
                   )}
               </div>

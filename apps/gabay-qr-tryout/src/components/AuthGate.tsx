@@ -1,29 +1,15 @@
-import { SyncStatus } from './SyncStatus';
+﻿import React, { useRef, useState } from 'react';
+import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { AboutGabay } from './AboutGabay';
-import React, { useState } from 'react';
-import {
-  AlertCircle,
-  CheckCircle2,
-  Compass,
-  Eye,
-  EyeOff,
-  LogIn,
-  UserPlus,
-} from 'lucide-react';
 import { useGabay } from '../context/GabayContext';
 
 export const AuthGate: React.FC = () => {
-  const { login, registerGuest, trialLogin, enterPublicCampus, isSaving } = useGabay();
-
+  const { login, registerGuest, isSaving, connectionStatus, refreshSharedState } = useGabay();
   const [mode, setMode] = useState<'login' | 'guest-register'>('login');
-
-  // Login State
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-
-  // Guest Registration State
   const [fullName, setFullName] = useState('');
   const [guestEmail, setGuestEmail] = useState('');
   const [contactNumber, setContactNumber] = useState('');
@@ -31,312 +17,80 @@ export const AuthGate: React.FC = () => {
   const [guestPassword, setGuestPassword] = useState('');
   const [showGuestPassword, setShowGuestPassword] = useState(false);
   const [regError, setRegError] = useState<string | null>(null);
+  const [pending, setPending] = useState<'signin' | 'register' | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
 
+  const switchMode = (next: typeof mode) => {
+    setMode(next); setAuthError(null); setRegError(null);
+    setShowPassword(false); setShowGuestPassword(false);
+    requestAnimationFrame(() => headingRef.current?.focus());
+  };
+  const focusError = () => requestAnimationFrame(() => errorRef.current?.focus());
   const handleLoginSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError(null);
-    const res = await login(identifier, password);
-    if (!res.ok) {
-      setAuthError(res.message);
-    }
+    e.preventDefault(); setAuthError(null); setPending('signin');
+    try { const res = await login(identifier, password); if (!res.ok) { setAuthError(res.message); focusError(); } }
+    finally { setPending(null); }
   };
-
   const handleGuestRegisterSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setRegError(null);
-    const res = await registerGuest({
-      fullName,
-      email: guestEmail,
-      contactNumber,
-      purposeOfVisit,
-      password: guestPassword,
-    });
-    if (!res.ok) {
-      setRegError(res.message);
-    }
+    e.preventDefault(); setRegError(null); setPending('register');
+    try {
+      const res = await registerGuest({ fullName, email: guestEmail, contactNumber, purposeOfVisit, password: guestPassword });
+      if (!res.ok) { setRegError(res.message); focusError(); }
+    } finally { setPending(null); }
   };
+  const error = mode === 'login' ? authError : regError;
+  const busy = isSaving || pending !== null;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-10 px-4">
-      <div className="max-w-4xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Branding & Demo Info Column */}
-        <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
-              <img src="/assets/gabay-logo.jpg" alt="" className="w-full h-full object-contain rounded-lg" />
+    <main className="welcome-page">
+      <div className="welcome-layout">
+        <section className="welcome-brand" aria-labelledby="welcome-greeting">
+          <div className="welcome-identity">
+            <img src="/assets/gabay-logo.jpg" alt="" width="480" height="480" className="welcome-logo" />
+            <div className="welcome-name"><p className="welcome-wordmark">GABAY</p><p className="welcome-campus">BU Polangui Campus</p></div>
+          </div>
+          <div className="welcome-intro">
+            <span className="welcome-marker" aria-hidden="true" />
+            <h1 id="welcome-greeting">Find your way<br className="welcome-desktop-break" /> around campus.</h1>
+
+          </div>
+          <p className="welcome-tagline">YOUR CAMPUS, CONNECTED</p>
+        </section>
+
+        <div className="welcome-entry">
+          <section className="welcome-card" aria-labelledby="welcome-form-title">
+            {mode === 'guest-register' && <button type="button" className="welcome-back" disabled={busy} onClick={() => switchMode('login')}><ArrowLeft size={16} aria-hidden="true" /> Back to sign in</button>}
+            <div className="welcome-form-intro">
+              <h2 id="welcome-form-title" tabIndex={-1} ref={headingRef}>{mode === 'login' ? 'Sign in' : 'Register as a guest'}</h2>
+              <p>{mode === 'login' ? 'Use your GABAY account to continue.' : 'Create an account for your campus visit. All fields are required.'}</p>
             </div>
-            <div>
-              <h1 className="text-xl font-bold text-blue-900 leading-tight">
-                GABAY
-              </h1>
-              <p className="text-xs text-slate-600">
-                Bicol University Polangui Campus
-              </p>
-            </div>
-          </div>
 
-          <div className="space-y-2">
-            <h2 className="text-base font-bold text-slate-900">
-              Campus Navigation, Room Availability & Faculty Presence System
-            </h2>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Sign in with your assigned account credentials. Your account role (Student, Faculty, Guest, or Admin) is verified automatically upon authentication.
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <button type="button" onClick={enterPublicCampus} className="w-full py-3 px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold">Visit campus</button>
-            <div className="grid grid-cols-2 gap-2">
-              {(['student', 'faculty'] as const).map(role => <button key={role} type="button" disabled={isSaving} onClick={async () => {
-                const result = await trialLogin(role); if (!result.ok) setAuthError(result.message);
-              }} className="py-2 px-3 rounded-lg border border-blue-200 text-blue-800 text-xs font-semibold disabled:opacity-50">Try {role} workflow</button>)}
-            </div>
-          </div>
-          <SyncStatus />
-          <AboutGabay />
-        </div>
-
-        {/* Right Auth Card */}
-        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="flex border-b border-slate-200 bg-slate-50">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('login');
-                setAuthError(null);
-                setRegError(null);
-              }}
-              className={`flex-1 py-3.5 px-4 text-xs font-bold flex items-center justify-center gap-2 border-b-2 transition-colors ${
-                mode === 'login'
-                  ? 'border-blue-600 text-blue-700 bg-white'
-                  : 'border-transparent text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <LogIn className="w-4 h-4" />
-              Account Login
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('guest-register');
-                setAuthError(null);
-                setRegError(null);
-              }}
-              className={`flex-1 py-3.5 px-4 text-xs font-bold flex items-center justify-center gap-2 border-b-2 transition-colors ${
-                mode === 'guest-register'
-                  ? 'border-orange-600 text-orange-700 bg-white'
-                  : 'border-transparent text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <UserPlus className="w-4 h-4" />
-              Guest Registration
-            </button>
-          </div>
-
-          {mode === 'login' ? (
-            <form onSubmit={handleLoginSubmit} className="p-6 space-y-4">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  Sign in to GABAY
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Enter your registered email or username and password.
-                </p>
-              </div>
-
-              {authError && (
-                <div className="p-3 rounded-lg bg-orange-50 border border-orange-300 text-xs text-orange-900 flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" />
-                  <span>{authError}</span>
-                </div>
-              )}
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="gabay-login-id"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Email or Username
-                </label>
-                <input
-                  id="gabay-login-id"
-                  type="text"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="Email or username"
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="gabay-login-pw"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Password
-                </label>
-                <div className="relative">
-                  <input
-                    id="gabay-login-pw"
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((s) => !s)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-800"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit" disabled={isSaving}
-                className="w-full py-2.5 px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors"
-              >
-                Login
-              </button>
-
-              <div className="pt-2 border-t border-slate-100 text-xs text-slate-600 flex items-center justify-between">
-                <span>Visiting campus as a guest?</span>
-                <button
-                  type="button"
-                  onClick={() => setMode('guest-register')}
-                  className="font-semibold text-orange-600 hover:text-orange-700"
-                >
-                  Register Guest Account
-                </button>
-              </div>
+            <form onSubmit={mode === 'login' ? handleLoginSubmit : handleGuestRegisterSubmit} aria-labelledby="welcome-form-title" aria-busy={busy} method="post">
+              {mode === 'login' ? <>
+                <div className="welcome-field"><label htmlFor="gabay-login-id">Email or username</label><input id="gabay-login-id" name="username" type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" required value={identifier} onChange={e => { setIdentifier(e.target.value); setAuthError(null); }} placeholder="Email or username" aria-invalid={authError ? true : undefined} aria-describedby={authError ? 'welcome-form-error' : undefined} /></div>
+                <div className="welcome-field"><label htmlFor="gabay-login-pw">Password</label><div className="welcome-password"><input id="gabay-login-pw" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" enterKeyHint="go" required value={password} onChange={e => { setPassword(e.target.value); setAuthError(null); }} placeholder="Enter your password" aria-invalid={authError ? true : undefined} aria-describedby={authError ? 'welcome-form-error' : undefined} /><button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(v => !v)}>{showPassword ? <EyeOff size={19} /> : <Eye size={19} />}</button></div></div>
+              </> : <>
+                <div className="welcome-field"><label htmlFor="guest-name">Full name</label><input id="guest-name" name="name" autoComplete="name" required value={fullName} onChange={e => { setFullName(e.target.value); setRegError(null); }} /></div>
+                <div className="welcome-field"><label htmlFor="guest-contact">Contact number</label><input id="guest-contact" name="tel" type="tel" autoComplete="tel" required value={contactNumber} onChange={e => { setContactNumber(e.target.value); setRegError(null); }} /></div>
+                <div className="welcome-field"><label htmlFor="guest-email">Email address</label><input id="guest-email" name="email" type="email" autoComplete="email" required value={guestEmail} onChange={e => { setGuestEmail(e.target.value); setRegError(null); }} /></div>
+                <div className="welcome-field"><label htmlFor="guest-purpose">Purpose of visit</label><input id="guest-purpose" name="purpose" required value={purposeOfVisit} onChange={e => { setPurposeOfVisit(e.target.value); setRegError(null); }} placeholder="e.g. Registrar inquiry or campus tour" /></div>
+                <div className="welcome-field"><label htmlFor="guest-password">Create a password <span>(at least 6 characters)</span></label><div className="welcome-password"><input id="guest-password" name="password" type={showGuestPassword ? 'text' : 'password'} autoComplete="new-password" minLength={6} required value={guestPassword} onChange={e => { setGuestPassword(e.target.value); setRegError(null); }} /><button type="button" aria-label={showGuestPassword ? 'Hide password' : 'Show password'} aria-pressed={showGuestPassword} onClick={() => setShowGuestPassword(v => !v)}>{showGuestPassword ? <EyeOff size={19} /> : <Eye size={19} />}</button></div></div>
+                <p className="welcome-registration-note">Your account starts as <strong>Pending Approval</strong>. An administrator must approve your visit before your guardhouse QR pass becomes active.</p>
+              </>}
+              {error && <div id="welcome-form-error" className="welcome-error" role="alert" tabIndex={-1} ref={errorRef}><AlertCircle size={18} aria-hidden="true" /><span>{error}</span></div>}
+              <button type="submit" className="welcome-primary" disabled={busy}>{pending === 'signin' || pending === 'register' ? <><LoaderCircle size={18} className="animate-spin" aria-hidden="true" /><span role="status">{pending === 'signin' ? 'Signing in...' : 'Registering...'}</span></> : <>{mode === 'login' ? 'Sign in' : 'Submit guest registration'}<ArrowRight size={18} aria-hidden="true" /></>}</button>
             </form>
-          ) : (
-            <form onSubmit={handleGuestRegisterSubmit} className="p-6 space-y-4">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  Campus Guest Registration
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Guest accounts require administrator approval before a Guardhouse QR code is issued. Faculty accounts are created only by administrators.
-                </p>
-              </div>
 
-              {regError && (
-                <div className="p-3 rounded-lg bg-orange-50 border border-orange-300 text-xs text-orange-900 flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" />
-                  <span>{regError}</span>
-                </div>
-              )}
+            {mode === 'login' && <>
+              <button type="button" className="welcome-guest-link" disabled={busy} onClick={() => switchMode('guest-register')}>Visiting campus? <span>Register as a guest</span></button>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Marco Bautista"
-                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-600"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Contact Number
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={contactNumber}
-                    onChange={(e) => setContactNumber(e.target.value)}
-                    placeholder="0917-000-0000"
-                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-600"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="block text-xs font-semibold text-slate-700">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={guestEmail}
-                  onChange={(e) => setGuestEmail(e.target.value)}
-                  placeholder="visitor@example.com"
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-600"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="block text-xs font-semibold text-slate-700">
-                  Purpose of Visit
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={purposeOfVisit}
-                  onChange={(e) => setPurposeOfVisit(e.target.value)}
-                  placeholder="e.g. Registrar inquiry, campus tour, academic meeting"
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-600"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="block text-xs font-semibold text-slate-700">
-                  Account Password (min. 6 characters)
-                </label>
-                <div className="relative">
-                  <input
-                    type={showGuestPassword ? 'text' : 'password'}
-                    required
-                    value={guestPassword}
-                    onChange={(e) => setGuestPassword(e.target.value)}
-                    placeholder="Create a password"
-                    className="w-full pl-3 pr-10 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-600"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowGuestPassword((s) => !s)}
-                    aria-label={showGuestPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-800"
-                  >
-                    {showGuestPassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600 flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                <span>
-                  Upon registration, your guest status is set to <strong>Pending Approval</strong>. Once approved by an admin, your unique QR code becomes active in your profile.
-                </span>
-              </div>
-
-              <button
-                type="submit" disabled={isSaving}
-                className="w-full py-2.5 px-4 rounded-lg bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 transition-colors"
-              >
-                Submit Guest Registration
-              </button>
-            </form>
-          )}
+            </>}
+            {connectionStatus !== 'connected' && <div className="welcome-connection" role="status">{connectionStatus === 'loading' ? 'Connecting to GABAY...' : <>Connection unavailable. <button type="button" onClick={() => void refreshSharedState()}>Retry connection</button></>}</div>}
+          </section>
+          <footer className="welcome-footer"><AboutGabay /></footer>
         </div>
       </div>
-    </div>
+    </main>
   );
 };

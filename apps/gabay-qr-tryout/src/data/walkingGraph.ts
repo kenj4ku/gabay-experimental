@@ -103,7 +103,7 @@ export const WALKING_NODES: Record<string, GraphNode> = {
   'r-south-east-curve': { id: 'r-south-east-curve', x: 932, y: 910, label: 'Southeast plaza curve' },
   'w-plaza-e-curve': { id: 'w-plaza-e-curve', x: 944, y: 880, label: 'East road south plaza curve' },
 
-  // Verified 22 Yellow Entrance Markers + Connected Facilities
+  // Mapped 22 Yellow Entrance Markers + Connected Facilities
   'n-entrep-bldg': { id: 'n-entrep-bldg', x: 435, y: 121, label: 'Entrepreneurship Bldg', isBuildingAccess: true },
   'n-dormstel': { id: 'n-dormstel', x: 829, y: 125, label: 'Dormstel', isBuildingAccess: true },
   'n-ftl': { id: 'n-ftl', x: 732, y: 256, label: 'Food Technology Laboratories (FTL)', isBuildingAccess: true },
@@ -127,7 +127,7 @@ export const WALKING_NODES: Record<string, GraphNode> = {
   'n-salceda-south': { id: 'n-salceda-south', x: 848, y: 813, label: 'Salceda Building (South Entrance)', isBuildingAccess: true },
   'n-avr': { id: 'n-avr', x: 713, y: 870, label: 'Audio Visual Room (AVR)', isBuildingAccess: true },
 
-  // Additional connected facilities along verified orange paths
+  // Additional connected facilities along mapped orange paths
   'n-lounge': { id: 'n-lounge', x: 676, y: 739, label: 'Lounge', isBuildingAccess: true },
   'n-elevated-sidewalk': { id: 'n-elevated-sidewalk', x: 655, y: 704, label: 'Central Avenue at CSD-Admin walkway', isBuildingAccess: false },
 };
@@ -376,7 +376,7 @@ function runAStarSinglePair(
     } else {
       dir = dx > 0 ? 'Walk east' : 'Walk west';
     }
-    steps.push(`${dir} (~${segMeters} m) along verified path toward ${to.label}.`);
+    steps.push(`${dir} (~${segMeters} m) along mapped pedestrian path toward ${to.label}.`);
   }
   steps.push(`Arrive at ${goalNode.label}.`);
 
@@ -391,7 +391,7 @@ function runAStarSinglePair(
 }
 
 /**
- * Computes the shortest valid walking route over the verified pedestrian graph.
+ * Computes the shortest valid walking route over the mapped pedestrian graph.
  * Accepts single node IDs or arrays of entrance node IDs for multi-entrance buildings,
  * automatically selecting the entrance pair yielding the shortest valid connected route.
  * Returns null if either side has no connected entrance or no valid path exists.

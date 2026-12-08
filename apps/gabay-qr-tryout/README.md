@@ -1,4 +1,4 @@
-# GABAY
+﻿# GABAY
 
 Campus navigation, schedule assignments, faculty information, and recorded QR events for Bicol University Polangui Campus.
 
@@ -7,7 +7,7 @@ Campus navigation, schedule assignments, faculty information, and recorded QR ev
 1. Use Node 24 and install the locked dependencies with Bun using `bun install --frozen-lockfile`.
 2. Configure `.env.server.local` with the external Postgres `DATABASE_URL` and a private `GABAY_ADMIN_PASSWORD` of at least 16 characters. Keep that file out of Git.
 3. Run `npm run dev:server` in one terminal and `npm run dev` in another. Vite forwards API requests to port 3001.
-4. Open http://127.0.0.1:3000/. Public navigation and fictional student/faculty tryout sessions are available from sign-in. Privileged scanner/admin access uses the server-provisioned account. Its default email is admin@demo.gabay.edu and its password is configured privately on the server.
+4. Open http://127.0.0.1:3000/. Authentication is required for campus features. Guest registration remains available and requires administrator approval for campus access and an active QR pass. Privileged scanner/admin access uses the server-provisioned account. Its default email is admin@demo.gabay.edu and its password is configured privately on the server.
 
 ## Checks
 
@@ -32,4 +32,4 @@ The approved plan is a free Render web service with a separate free Postgres dat
 
 Deploy from an isolated staging branch after shared-database and cross-session checks pass. Keep privileged credentials in server environment variables. Use the database's internal connection URL for the same-region Render service and its external URL for local development. Install development dependencies during the build because the server uses the existing tsx runtime.
 
-Publication and physical-phone verification are pending until the shared database connection and HTTPS application are verified.
+Staging URL: https://gabay-qr-tryout.onrender.com/. Authentication is required. Password-free sample sessions are removed; guest responses are limited to permitted navigation and own records. Older sessions require a fresh credential sign-in once. See RECORDING_CHECKLIST.md for rehearsal steps and REQUIREMENTS_DRAFT.md for the tested environment. Physical camera coverage remains limited to the reported device/scenarios.
